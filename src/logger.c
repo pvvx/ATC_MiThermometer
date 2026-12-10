@@ -12,6 +12,9 @@
 #include "flash_eep.h"
 #include "logger.h"
 #include "ble.h"
+#if USE_SENSOR_ENS160
+#include "ens160.h"
+#endif
 
 #define MEMO1M_SEC_COUNT	((FLASH1M_ADDR_END_MEMO - FLASH1M_ADDR_START_MEMO) / FLASH_SECTOR_SIZE) // 52 or 128 sectors
 #define MEMO1M_SEC_RECS		((FLASH_SECTOR_SIZE-sizeof(memo_head_t))/sizeof(memo_blk_t)) // 1 sector = 409 records
@@ -29,7 +32,11 @@
 #if (DEV_SERVICES & SERVICE_PRESSURE)
 #define measured_val0	measured_data.pressure
 #elif (DEV_SERVICES & SERVICE_CO2)
+#if USE_SENSOR_ENS160
+#define measured_val0	ens160.co2
+#else
 #define measured_val0	measured_data.co2
+#endif
 #elif USE_SENSOR_INA3221
 #define measured_val0	measured_data.voltage[0]
 #else

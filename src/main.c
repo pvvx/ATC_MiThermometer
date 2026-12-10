@@ -160,6 +160,9 @@ _attribute_ram_code_ void irq_handler(void) {
 #error "Set CLOCK_SYS_CLOCK_HZ!"
 #endif
 
+#define TEST_CONST_FLASH		(0x33CC55AA ^ VERSION)
+static volatile const u32 flag_addr_ok = TEST_CONST_FLASH;
+
 /**
  * @brief		This is main function
  * @param[in]	none
@@ -167,15 +170,11 @@ _attribute_ram_code_ void irq_handler(void) {
  */
 _attribute_ram_code_ int main (void) {    //must run in ramcode
 	blc_pm_select_internal_32k_crystal(); // or blc_pm_select_external_32k_crystal();
-#if ZIGBEE_TUYA_OTA
-	// Проверка на старт из Tuya boot_loder
-	if(*(u32 *)(0x08008) == ID_BOOTABLE
-		|| *(u32 *)(0x09008) == ID_BOOTABLE
-		|| *(u32 *)(0x10008) == ID_BOOTABLE) {
+	// Проверка на старт из Tuya boot_loder (старт с 0x20000 и 0x40000 тут не проверяется)
+	if(flag_addr_ok != TEST_CONST_FLASH) {
 		clock_init(SYS_CLK_TYPE);
 		tuya_zigbee_ota(); // Correct FW OTA address? Reformat Zigbee Boot OTA to Low OTA
 	}
-#endif
 	cpu_wakeup_init();
 	int deepRetWakeUp = pm_is_MCU_deepRetentionWakeup();  //MCU deep retention wakeUp
 	_gpio_init(!deepRetWakeUp);  //analog resistance will keep available in deepSleep mode, so no need initialize again

@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if (DEV_SERVICES & SERVICE_SCREEN) && (DEVICE_TYPE == DEVICE_ZTH03)
+#if (DEV_SERVICES & SERVICE_SCREEN) && (DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_TH03_ZBPS)
 #include "drivers.h"
 #include "drivers/8258/gpio_8258.h"
 #include "app.h"
@@ -9,8 +9,11 @@
 
 RAM u8 lcd_i2c_addr;
 
-#define I2C_TCLK_US	24 // 24 us
-
+#if I2C_MAX_SPEED < 200000
+#define I2C_TCLK_US16	32 // 2 us (in 1/16 us)
+#else
+#define I2C_TCLK_US16	10 // 0.625 us (in 1/16 us)
+#endif
 
 /*
  *  TH03 LCD buffer:  byte.bit
@@ -77,78 +80,88 @@ const u8 display_numbers[] = {
 #define LCD_SYM_BAT	0x40	// battery
 
 
-void soft_i2c_start(void) {
+#ifdef I2C_GROUP
+_attribute_ram_code_
+void sleep_us16(unsigned int us16) {
+	unsigned int t = reg_system_tick;
+	while((unsigned int)(reg_system_tick - t) < us16) {
+	}
+}
+#else
+extern void sleep_us16(unsigned int us16);
+#endif
+
+void soft_i2c_lcd_start(void) {
 	gpio_set_output_en(I2C_SCL_LCD, 0); // SCL set "1"
 	gpio_set_output_en(I2C_SDA_LCD, 0); // SDA set "1"
-	sleep_us(I2C_TCLK_US);
+	sleep_us16(I2C_TCLK_US16);
 	gpio_set_output_en(I2C_SDA_LCD, 1); // SDA set "0"
-	sleep_us(I2C_TCLK_US);
+	sleep_us16(I2C_TCLK_US16);
 	gpio_set_output_en(I2C_SCL_LCD, 1); // SCL set "0"
-	//sleep_us(10);
+	//sleep_us16(I2C_TCLK_US16);
 }
 
-void soft_i2c_stop(void) {
+void soft_i2c_lcd_stop(void) {
 	gpio_set_output_en(I2C_SDA_LCD, 1); // SDA set "0"
-	sleep_us(I2C_TCLK_US);
+	sleep_us16(I2C_TCLK_US16);
 	gpio_set_output_en(I2C_SCL_LCD, 0); // SCL set "1"
-	sleep_us(I2C_TCLK_US);
+	sleep_us16(I2C_TCLK_US16);
 	gpio_set_output_en(I2C_SDA_LCD, 0); // SDA set "1"
 }
 
-int soft_i2c_wr_byte(u8 b) {
+int soft_i2c_lcd_wr_byte(u8 b) {
 	int ret, i = 8;
 	while(i--) {
-		sleep_us(I2C_TCLK_US/2);
+		sleep_us16(I2C_TCLK_US16/2);
 		if(b & 0x80)
 			gpio_set_output_en(I2C_SDA_LCD, 0); // SDA set "1"
 		else
 			gpio_set_output_en(I2C_SDA_LCD, 1); // SDA set "0"
-		sleep_us(I2C_TCLK_US/2);
+		sleep_us16(I2C_TCLK_US16/2);
 		gpio_set_output_en(I2C_SCL_LCD, 0); // SCL set "1"
-		sleep_us(I2C_TCLK_US);
+		sleep_us16(I2C_TCLK_US16);
 		gpio_set_output_en(I2C_SCL_LCD, 1); // SCL set "0"
 		b <<= 1;
 	}
-	sleep_us(I2C_TCLK_US/2);
+	sleep_us16(I2C_TCLK_US16/2);
 	gpio_set_output_en(I2C_SDA_LCD, 0); // SDA set "1"
-	sleep_us(I2C_TCLK_US/2);
+	sleep_us16(I2C_TCLK_US16/2);
 	gpio_set_output_en(I2C_SCL_LCD, 0); // SCL set "1"
-	sleep_us(I2C_TCLK_US);
+	sleep_us16(I2C_TCLK_US16);
 	ret = gpio_read(I2C_SDA_LCD);
 	gpio_set_output_en(I2C_SCL_LCD, 1); // SCL set "0"
 	return ret;
 }
 
-int soft_i2c_send_buf(u8 addr, u8 * pbuf, int size) {
+int soft_i2c_lcd_send_buf(u8 addr, u8 * pbuf, int size) {
 	int ret = 0;
-	soft_i2c_start();
-	ret = soft_i2c_wr_byte(addr);
+	soft_i2c_lcd_start();
+	ret = soft_i2c_lcd_wr_byte(addr);
 	if(ret == 0) {
 		while(size--) {
-			ret = soft_i2c_wr_byte(*pbuf);
+			ret = soft_i2c_lcd_wr_byte(*pbuf);
 			if(ret)
 				break;
 			pbuf++;
 		}
 	}
-	soft_i2c_stop();
+	soft_i2c_lcd_stop();
 	return ret;
 }
 
-int soft_i2c_send_byte(u8 addr, u8 b) {
+int soft_i2c_lcd_send_byte(u8 addr, u8 b) {
 	int ret;
-	soft_i2c_start();
-	ret = soft_i2c_wr_byte(addr);
+	soft_i2c_lcd_start();
+	ret = soft_i2c_lcd_wr_byte(addr);
 	if(ret == 0)
-		soft_i2c_wr_byte(b);
-	soft_i2c_stop();
+		soft_i2c_lcd_wr_byte(b);
+	soft_i2c_lcd_stop();
 	return ret;
 }
 
-#define lcd_send_i2c_byte(a)  soft_i2c_send_byte(lcd_i2c_addr, a)
-#define lcd_send_i2c_buf(b, a)  soft_i2c_send_buf(lcd_i2c_addr, (u8 *) b, a)
+#define lcd_send_i2c_byte(a)  soft_i2c_lcd_send_byte(lcd_i2c_addr, a)
+#define lcd_send_i2c_buf(b, a)  soft_i2c_lcd_send_buf(lcd_i2c_addr, (u8 *) b, a)
 
-#if 1
 const u8 lcd_init_cmd[]	=	{
 		// LCD controller initialize:
 		0xea, // Set IC Operation(ICSET): Software Reset, Internal oscillator circuit
@@ -157,25 +170,20 @@ const u8 lcd_init_cmd[]	=	{
 		0x80, // load data pointer
 		0xf0, // blink control off,  0xf2 - blink
 		0xfc, // All pixel control (APCTL): Normal
-		0x60,
-		0x00, 0x00,000,0x00,0x00,0x00,0x00,0x00,0x00
-};
-
+#if (DEVICE_TYPE == DEVICE_TH03_ZBPS) // VKL060
+		0x0b,
 #else
-
-const u8 lcd_init_cmd[]	=	{
-		// LCD controller initialize:
-		0xea, // Set IC Operation(ICSET): Software Reset, Internal oscillator circuit
-		0xd8, // Mode Set (MODE SET): Display enable, 1/3 Bias, power saving
-		0xf0, // blink control off,  0xf2 - blink
-		0x00, 0xff,0xff,0xff,0xff,0xff,0xff
-};
-
+		0x60,
+		0x00,
 #endif
+		0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00
+};
 
 void init_lcd(void){
 	lcd_i2c_addr = BL55028_I2C_ADDR << 1;
-	//display_cmp_buff[0] = 0;
+#if (DEVICE_TYPE == DEVICE_TH03_ZBPS) // VKL060
+	display_cmp_buff[0] = 0x0b;
+#endif
 	if(cfg.flg2.screen_off) {
 		if(lcd_send_i2c_byte(0xD0) || lcd_send_i2c_byte(0xEA)) // LCD reset
 			lcd_i2c_addr = 0;

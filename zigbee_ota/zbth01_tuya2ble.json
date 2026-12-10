@@ -1,10 +1,10 @@
 [
     {
         "fileVersion": 273888775,
-        "fileSize": 76402,
+        "fileSize": 76498,
         "manufacturerCode": 4742,
         "imageType": 514,
-        "sha512": "efc9a9eaabaa883e8553f1d698b029ab8b7b3923a2c130bcd111f2d409c95aaa30349b0d144ef51d85e69a838e572107916343c97c1c1795f2e3880c8dfeeb08",
+        "sha512": "e19bef023bdf1e7476e496f95eb1e2d49974fe0148ca83d4dfe2a0291112f06e8b67516d86c4d9e7f16dd0d26baefcdf6efd839361bc4d322dafc567ade57f02",
         "otaHeaderString": "Sonoff to BLE",
         "url": "https://github.com/pvvx/ATC_MiThermometer/raw/master/zigbee_ota/1286-0202-10533607-ZBTH01BLE_v59.zigbee"
     }

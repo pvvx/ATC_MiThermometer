@@ -16,54 +16,41 @@
 #include "cmd_parser.h"
 #include "ext_ota.h"
 
-#define OTA1_FADDR 0x00000
-#define OTA1_FADDR_ID (OTA1_FADDR + 8)
-#define OTA2_FADDR 0x20000
-#define SIZE_LOW_OTA OTA2_FADDR
-#define OTA2_FADDR_ID (OTA2_FADDR + 8)
-#define BIG_OTA2_FADDR 0x40000 // Big OTA2
-#define BIG_OTA2_FADDR_ID (BIG_OTA2_FADDR + 8)
-#define MI_HW_SAVE_FADDR (CFG_ADR_MAC+0xfe0) // check flash_erase_mac_sector()
 
-#define ZIGBEE_BOOT_RUN_FADDR_START	0x8000
-#define ZIGBEE_BOOT_RUN_FADDR_END	0x10000
-#define ZIGBEE_MAC_FADDR			0xff000
+#define OTA1_FADDR 				0x000000 // (BLE)
+#define OTA2_FADDR 				0x020000 // (BLE)
+#define BIG_OTA1_FADDR 			0x000000 // Big OTA1 (Zigbee)
+#define BIG_OTA2_FADDR 			0x040000 // Big OTA2 (Zigbee)
+#define ZIGBEE_START_MIN_FADDR	0x008000 // Tuya Boot
+#define ZIGBEE_START_MAX_FADDR	0x012000 // Tuya Boot
+#define ZIGBEE_MAC_FADDR		0x0ff000
+#define BIN_SIZE_MAX_OTA		OTA2_FADDR
+#define BLE_MAC_FADDR			0x076000
+#define MI_HW_SAVE_FADDR 	(CFG_ADR_MAC+0xfe0) // check flash_erase_mac_sector()
 
-#if ZIGBEE_TUYA_OTA
 /* firmware address 0x008000 or 0x009000 or 0x010000 or 0x040000 to 0 */
 _attribute_ram_code_
 void tuya_zigbee_ota(void) {
-#else
-/* Reformat Big OTA to Low OTA */
-void big_to_low_ota(void) {
-#endif
 	u32 id = ID_BOOTABLE;
 	u32 size;
-#if ZIGBEE_TUYA_OTA
-	u32 faddrr = ZIGBEE_BOOT_RUN_FADDR_START;	// 0x008000
-#else
-	u32 faddrr = BIG_OTA2_FADDR;	// 0x040000
-#endif
+	u32 faddrr = ZIGBEE_START_MIN_FADDR;
 	u32 faddrw = OTA1_FADDR;	// 0x000000
 	u32 buf_blk[64];	// max 256 bytes
-#if ZIGBEE_TUYA_OTA
 	flash_unlock(); // flash_write_status(0, 0);
-	// search for start firmware address 0x008000 or 0x009000 or 0x010000 or 0x040000 ?
-	flash_read_page(faddrr, 12, (unsigned char *) &buf_blk);
-	if(buf_blk[2] != id) { // 0x008000 != bootable?
+	// search for start firmware address 0x008000, 0x009000, ..., 0x01F000, 0x040000
+	while(1) {
+		flash_read_page(faddrr + 8, 4, (unsigned char *) &buf_blk);
+		if(buf_blk[0] == id) {
+			break;
+		}
 		faddrr += FLASH_SECTOR_SIZE;
-		flash_read_page(faddrr, 12, (unsigned char *) &buf_blk);
-		if(buf_blk[2] != id) { //0x009000 != bootable?
-			faddrr += FLASH_SECTOR_SIZE;
-			flash_read_page(faddrr, 12, (unsigned char *) &buf_blk);
-			if(buf_blk[2] != id) { //0x010000 != bootable?
-				faddrr = BIG_OTA2_FADDR; // -> 0x040000?
-			}
+		if (faddrr == ZIGBEE_START_MAX_FADDR) { // 0x012000
+			faddrr = BIG_OTA2_FADDR; // 0x040000
+			break;
 		}
 	}
-#endif
 	flash_read_page(faddrr, sizeof(buf_blk), (unsigned char *) &buf_blk);
-	if(buf_blk[2] == id && buf_blk[6] > FLASH_SECTOR_SIZE && buf_blk[6] < SIZE_LOW_OTA) {
+	if(buf_blk[2] == id && buf_blk[6] > FLASH_SECTOR_SIZE && buf_blk[6] < BIN_SIZE_MAX_OTA) {
 		buf_blk[2] = 0xffffffff; // clear id "bootable"
 		size = buf_blk[6];
 		size += FLASH_SECTOR_SIZE - 1;
@@ -226,8 +213,8 @@ void ota_result_cb(int result) {
 			flash_write_page(OTA2_FADDR_ID, 1, (unsigned char *) &z_byte);
 		}
 #else // optimize size flash
-		check_sector_clear(OTA1_FADDR_ID);
-		check_sector_clear(OTA2_FADDR_ID);
+		check_sector_clear(OTA1_FADDR);
+		check_sector_clear(OTA2_FADDR);
 #endif
 	}
 }

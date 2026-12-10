@@ -51,11 +51,16 @@
 //#define DEVICE_ZG204ZV2_TH	56 // ZigBee only, HOBEIAN-ZG-204ZV T&H + LUX + Radar Sensor XBR818 (HOBEIAN GPIO)
 //#define DEVICE_ZG204ZV2		57 // ZigBee only, HOBEIAN-ZG-204ZV without T&H, LUX + Radar Sensor XBR818
 #define DEVICE_ZBEACON2TH01_SHTC3	58  // ZBEACON-TH01 v2.0 PCB variant: SHTC3, SDA/SCL swapped, no TX pad (TS0201_TZ3000_rdhukkmi)
-//#define DEVICE_TH03_ZBPS		59 // Tuya TH03 Zigbee LCD, PCB TH03_ZBPS1.0, TLSR8656, LCD VKL060, GXHTV4 (SHT4x)
+#define DEVICE_TH03_ZBPS		59 // Tuya TH03 Zigbee LCD, PCB TH03_ZBPS1.0, TLSR8656, LCD VKL060, GXHTV4 (SHT4x)
 //#define DEVICE_ZG204ZS		60 // ZigBee only, HOBEIAN/Tuya ZG-204ZS / ZG-204ZM PIR + mmWave Radar RC2417 + LUX
 //#define DEVICE_KCTW1Z			61 // Tuya KCTW1Z / Moes ZSS-KB-TH, ZigBee LCD, SHT40, CR2032
 #define DEVICE_MJWSD07MMC		62 // Xiaomi Bloetooth Temp & Humidity & CO2 BLE Sensor
-//#define DEVICE_NEXT			63 // ?
+//#define DEVICE_TS0202_PIR3	63 // TS0202_TZ3000_6ygjfyll, PIR BS-612, CR2450
+//#define DEVICE_ZG204Z			64 // HOBEIAN ZG-204Z PIR, CR2450 (PCB ZG-204ZL-3.0 without lux)
+//65..69 Temporarily reserved
+//#define DEVICE_ZG205Z			70 // HOBEIAN ZG-205Z/A (router), https://github.com/nielstron/zg205z-firmware, https://github.com/pvvx/pvvx.github.io/issues/48
+//#define DEVICE_ZG204ZS_V52	71 // ZigBee only, ZG-204ZS / ZG-204ZM PCB with radar UART PD7/PA0, LED PB4, button PD3 (https://github.com/pvvx/pvvx.github.io/issues/50)
+//#define DEVICE_NEXT			72 // ?
 
 #if 0 // not used in this code!
 #define DEVICE_03MMC_DEVBIS	 3  // https://github.com/devbis/z03mmc

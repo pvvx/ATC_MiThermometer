@@ -200,7 +200,7 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_ZTH03
+#elif (DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_TH03_ZBPS)
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
@@ -610,6 +610,7 @@ void read_sensors(void) {
 #ifdef CHL_ADC2 // DIY version only!
 			measured_data.humi = get_adc_mv(CHL_ADC2);
 #endif
+
 #if (DEV_SERVICES & (SERVICE_THS | SERVICE_PLM))
 #if USE_SENSOR_PWMRH == 2
 			read_rh_sensor();
@@ -626,7 +627,10 @@ void read_sensors(void) {
 #if (USE_SENSOR_MY18B20 == 2)
 				// TODO: measured_data.humi_x1 = (measured_data.xtemp[1] + 50)/ 100;
 #endif
-#endif
+#else
+			{
+#endif // (DEV_SERVICES & (SERVICE_THS | SERVICE_PLM)) || (DEV_SERVICES & SERVICE_18B20)
+
 #if USE_SENSOR_ENS160
 #if !USE_ENS160_INT
 				if (!read_ens160())
@@ -646,8 +650,9 @@ void read_sensors(void) {
 				}
 #endif
 #if (DEV_SERVICES & SERVICE_BINDKEY) && USE_MIHOME_BEACON
-				if ((cfg.flg.advertising_type == ADV_TYPE_MI) && cfg.flg2.adv_crypto)
+				if ((cfg.flg.advertising_type == ADV_TYPE_MI) && cfg.flg2.adv_crypto) {
 					mi_beacon_summ();
+				}
 #endif
 #if USE_SENSOR_STCC4
 				if(wrk.msc.b.co2_sensor_read) {
@@ -781,9 +786,12 @@ static void start_tst_battery(void) {
 #if (DEVICE_TYPE == DEVICE_MJWSD06MMC)
 		send_i2c_byte(0x3E << 1, 0xD0);
 #endif
-#elif (DEVICE_TYPE == DEVICE_ZTH03) || (DEVICE_TYPE == DEVICE_LKTMZL02)
+#elif (DEVICE_TYPE == DEVICE_LKTMZL02)
 extern int soft_i2c_send_byte(u8 addr, u8 b);
 		soft_i2c_send_byte(0x3E << 1, 0xD0);
+#elif (DEVICE_TYPE == DEVICE_ZTH03) || (DEVICE_TYPE == DEVICE_TH03_ZBPS)
+extern int soft_i2c_lcd_send_byte(u8 addr, u8 b);
+		soft_i2c_lcd_send_byte(0x3E << 1, 0xD0);
 #endif
 #if USE_SENSOR_SHTC3
 		send_i2c_word(SHTC3_I2C_ADDR << 1, 0x98b0);  // Sleep command of the sensor
@@ -839,9 +847,7 @@ void user_init_normal(void) {//this will get executed one time after power up
 	start_tst_battery();
 	flash_unlock();
 	random_generator_init(); //must
-#if !ZIGBEE_TUYA_OTA // USE_EXT_OTA
-	big_to_low_ota(); // Correct FW OTA address? Reformat Big OTA to Low OTA
-#endif
+	tuya_zigbee_ota(); // Correct FW OTA address (!0x040000)? Reformat Big OTA to Low OTA
 #if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
 	u32 hw_ver = get_mi_hw_version();
 #endif // (DEVICE_TYPE == DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC)

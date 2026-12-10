@@ -24,7 +24,7 @@ except ImportError:
 
 __progname__ = 'TLSR82xx TlsrPgm'
 __filename__ = 'TlsrPgm'
-__version__ = '26.04.26'
+__version__ = '27.11.26'
 
 DEFAULT_UART_BAUD = 230400
 
@@ -110,44 +110,49 @@ def bcd2str(blk):
 
 class TLSRPGM:
 	MAX_BUF_READ_SIZE = 1024
-	MAX_RESPONSE_SIZE = 1026
+	MAX_RESPONSE_SIZE = 1032
 	MIN_RESPONSE_SIZE = 6
 
 	FLASH_SECTOR_SIZE = FLASH_SECTOR_SIZE
 
-	CMD_FUNCS = 0
-	CMD_FLASH_READ = 1
-	CMD_FLASH_WRITE = 2
-	CMD_FLASH_SECT_ERASE = 3
-	CMD_FLASH_ALL_ERASE = 4
-	CMD_FLASH_GET_JEDEC_ID = 5
-	CMD_FLASH_GET_STATUS = 6
-	CMD_SWIRE_READ = 7
-	CMD_SWIRE_WRITE = 8
-	CMD_SWIRE_AREAD = 9
-	CMD_SWIRE_AWRITE = 10
-	CMD_SWIRE_FIFO_READ = 11
-	CMD_SWIRE_FIFO_FWRITE = 12
-	CMD_FLASH_WRRD = 13
-	CMD_FLASH_RDCRC = 14 # FW ver >= 0.0.0.3
-	CMD_SWS_PRINTF = 15 # FW ver >= 0.0.0.4
-	CMD_WAIT_RESP = 16 # FW ver >= 0.0.0.5
+	CMD_FUNCS = 0 # Ext. functions
+	CMD_FLASH_READ = 1 # Flash read (max 1024 bytes)
+	CMD_FLASH_WRITE = 2 # Flash write (max 256 bytes)
+	CMD_FLASH_SECT_ERASE = 3 # Flash sector erase
+	CMD_FLASH_ALL_ERASE = 4 # Flash erase (all)
+	CMD_FLASH_GET_JEDEC_ID = 5 # Flash Read JEDEC ID (3 bytes)
+	CMD_FLASH_GET_STATUS = 6 # Flash Read Status (1 bytes)
+	CMD_SWIRE_READ = 7 # Swire regs read (max 1024 bytes)
+	CMD_SWIRE_WRITE = 8 # Swire regs write bytes (max 1024 bytes)
+	CMD_SWIRE_AREAD = 9 # Analog register read (max 256 bytes)
+	CMD_SWIRE_AWRITE = 10 # Analog register write (max 256 bytes)
+	CMD_SWIRE_FIFO_READ = 11 # Swire fifo read (max 1024 bytes)
+	CMD_SWIRE_FIFO_FWRITE = 12 # Swire fifo write (max 1024 bytes)
+	CMD_FLASH_WRRD = 13  # Swire write & read (write max 256 bytes, read max 1024 bytes)
+	CMD_FLASH_RDCRC = 14 # FW ver >= 0.0.0.3, Flash read CRC16 (block max 1024 bytes)
+	CMD_SWS_PRINTF = 15 # FW ver >= 0.0.0.4, SWS Print
+	CMD_WAIT_RESP = 16 # FW ver >= 0.0.0.5, Waiting for a response & write (max 4 bytes)  
+	CMD_SPI_INIT = 17 # FW ver >= 0.0.0.9, Ext.SPI Init
+	CMD_SPI_WRRD = 18 # FW ver >= 0.0.0.9, Ext.SPI write-read (max 1024 bytes)
+	CMD_GPIO_INIT = 19 # FW ver >= 0.0.0.9, Ext.GPIO Init
+	CMD_GPIO_UDR = 20 # FW ver >= 0.0.0.9, Ext.GPIO set up/down resistor
 
-	CMDF_GET_VERSION = 0
-	CMDF_MCU_REBOOT = 1
-	CMDF_SWIRE_CFG = 2
-	CMDF_EXT_POWER = 3
-	CMDF_SWIRE_ACTIVATE = 4
-	CMDF_UART_BAUD = 5
+	# Ext. functions
+	CMDF_GET_VERSION = 0 # get version
+	CMDF_MCU_REBOOT = 1 # SoC reboot
+	CMDF_SWIRE_CFG = 2 # Get/Set: reg_swire_clk_div, swire_addr_len, swire_cmd_cpu_stop
+	CMDF_EXT_POWER = 3 # External Power On/Off or RST = "1"/"0"
+	CMDF_SWIRE_ACTIVATE = 4 # Activate
+	CMDF_UART_BAUD = 5 # (if ver UART) Set Baud rate
 
-	ERR_NONE = 0 # Errors None                               
-	ERR_FUNC = 1 # Function number error                     
-	ERR_LEN  = 2 # Data length error                         
-	ERR_READ = 3 # Swire read timeout                        
+	ERR_NONE = 0 # Errors None
+	ERR_FUNC = 1 # Function number error
+	ERR_LEN  = 2 # Data length error
+	ERR_READ = 3 # Swire read timeout
 	ERR_BUSY = 4 # Timeout flag while reading analog register
-	ERR_CRC  = 5 # Error CRC                                 
-	ERR_BAUD = 6 # Invalid baud rate number                  
-	ERR_MAX  = 7 
+	ERR_CRC  = 5 # Error CRC
+	ERR_BAUD = 6 # Invalid baud rate number
+	ERR_MAX  = 7
 
 	ERR_RETRY_COUNT = 3
 
@@ -176,6 +181,38 @@ class TLSRPGM:
 		2000000, \
 		3000000, \
 	]
+
+	B85_GPIO_Function = [
+	{"id":  0, "name": "AS_GPIO"},
+	{"id":  1, "name": "AS_MSPI"},
+	{"id":  2, "name": "AS_SWIRE"},
+	{"id":  3, "name": "AS_UART"},
+	{"id":  4, "name": "AS_I2C"},
+	{"id":  5, "name": "AS_SPI"},
+	{"id":  6, "name": "AS_I2S"},
+	{"id":  7, "name": "AS_AMIC"},
+	{"id":  8, "name": "AS_DMIC"},
+	{"id":  9, "name": "AS_SDM"},
+	{"id": 10, "name": "AS_USB"},
+	{"id": 11, "name": "AS_ADC"},
+	{"id": 12, "name": "AS_CMP"},
+	{"id": 13, "name": "AS_ATS"},
+
+	{"id": 20, "name": "AS_PWM0"},
+	{"id": 21, "name": "AS_PWM1"},
+	{"id": 22, "name": "AS_PWM2"},
+	{"id": 23, "name": "AS_PWM3"},
+	{"id": 24, "name": "AS_PWM4"},
+	{"id": 25, "name": "AS_PWM5"},
+	{"id": 26, "name": "AS_PWM0_N"},
+	{"id": 27, "name": "AS_PWM1_N"},
+	{"id": 28, "name": "AS_PWM2_N"},
+	{"id": 29, "name": "AS_PWM3_N"},
+	{"id": 30, "name": "AS_PWM4_N"},
+	{"id": 31, "name": "AS_PWM5_N"},
+	]
+
+	tab_name_udr = ["UP_DOWN_FLOAT", "PULLUP_1M", "PULLDOWN_100K", "PULLUP_10K" ]
 
 	pgm_version = 0
 	pgm_ver_int = 0
@@ -312,7 +349,7 @@ class TLSRPGM:
 			print('Connection to the PGM board?')
 			return False
 		if self.pgm_cid == 0x5562:
-			self.pgm_chip = 'TLSR825x'
+			self.pgm_chip = 'TLSR8258'
 			self.pgm_clk = 24
 		elif self.pgm_cid == 0x5325:
 			self.pgm_chip = 'TLSR8266'
@@ -519,21 +556,42 @@ class TLSRPGM:
 			size -= rdsize
 		return True
 	# Dump Ext. Chip Ana regs
-	def DumpChipARegs(self, offset = 0x0, rdsize = None):
+	def DumpChipARegs(self, offset = 0x0, size = None):
 		if not self.EnableClkALGM():
 			return False
-		if rdsize == None:
-			if self.pgm_swaddrlen == 3:
-				rdsize = 0x100
+		offset &= 0x0ff
+		start_offset = offset;
+		fdata = []
+		if self.pgm_swaddrlen == 3:
+			rdsize = 0x100
+		else:
+			rdsize = 0x80
+		if size == None:
+			size = rdsize
+		else: 
+			if size <= 0:
+				size = 1
+		cnt_err = self.ERR_RETRY_COUNT
+		while size > 0:
+			offset &= 0x0ff
+			if rdsize > size:
+				rdsize = size
+			if offset == 0x7f:
+				rdsize = 1
 			else:
-				rdsize = 0x80
-		data = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
-		if data == None or self.wcnt != rdsize:
-			print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr) 
-			return False
+				if offset < 0x7f and offset + rdsize >= 0x7f:
+					rdsize = 0x7f - offset
+			data = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+			if data == None or self.wcnt != rdsize:
+				print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr) 
+				return False
+			fdata += data[4:rdsize+4]
+			offset += rdsize
+			size -= rdsize
+			rdsize = 0x80
 		print('-------------------------------------------------------')
 		print('\rANALOG REGISTERS:')
-		hex_dump(offset, data[4:rdsize+4])
+		hex_dump(start_offset, fdata)
 		return True
 	# Dump Ext. Chip FlashUID
 	def DumpChipFlashUID(self, offset = 0, rdsize = None):
@@ -562,7 +620,7 @@ class TLSRPGM:
 		self.ext_cver = data[4]
 		self.ext_cid = data[5] | (data[6]<<8)
 		if self.ext_cid == 0x5562:
-			self.ext_chip = 'TLSR825x'
+			self.ext_chip = 'TLSR8258'
 		elif self.ext_cid == 0x5325:
 			self.ext_chip = 'TLSR8266'
 		elif self.ext_cid == 0x5326:
@@ -668,17 +726,28 @@ class TLSRPGM:
 	def ReadBlockAnalogRegs(self, stream, offset = 0x000, size = None):
 		if not self.EnableClkALGM():
 			return False
+		offset &= 0x0ff
+		start_offset = offset;
+		fdata = []
+		if self.pgm_swaddrlen == 3:
+			rdsize = 0x100
+		else:
+			rdsize = 0x80
 		if size == None:
-			if self.pgm_swaddrlen == 3:
-				size = 0x100
-			else:
-				size = 0x80
-		offset &= 0xff
-		rdsize = self.MAX_BUF_READ_SIZE
+			size = rdsize
+		else: 
+			if size <= 0:
+				size = 1
 		cnt_err = self.ERR_RETRY_COUNT
 		while size > 0:
+			offset &= 0x0ff
 			if rdsize > size:
 				rdsize = size
+			if offset == 0x7f:
+				rdsize = 1
+			else:
+				if offset < 0x7f and offset + rdsize >= 0x7f:
+					rdsize = 0x7f - offset
 			print('\rRead from 0x%06x...' % offset, end = '')
 			data = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
 			if data == None  or self.wcnt != rdsize:
@@ -687,13 +756,14 @@ class TLSRPGM:
 			stream.write(data[4:rdsize+4]);
 			size -= rdsize
 			offset += rdsize
+			rdsize = 0x80
 		print('\r                               \r',  end = '')
 		return True
 	# Write Blocks Analog Reg from stream
 	def WriteBlockAnalogRegs(self, stream, offset = 0x000, size = 0x100):
 		if not self.EnableClkALGM():
 			return False
-		wrsize = 0x100
+		wrsize = 0x80
 		cnt_err = self.ERR_RETRY_COUNT
 		while size > 0:
 			offset &= 0x0ff
@@ -784,7 +854,7 @@ class TLSRPGM:
 							cnt_err -= 1
 							if cnt_err == 0:
 								print('\rError Erase sector at 0x%06x!' % offset, file=sys.stderr)
-								return 0
+								return False
 							print(' Error', cnt_err)
 						else:
 							if not self.WaitingFlashReady():
@@ -1283,6 +1353,253 @@ class TLSRPGM:
 			return False
 		print('\r                               \r',  end = '')
 		return True
+		
+	# Init Ext SPI (TLSR8258)
+	def InitExtSPI(self, gpio_group = 1, clk_div = 0, mode = 0, gpio_cs = 0):
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.SPI function only for TLSR8258!')
+			return False
+		print('External SPI Init:')
+		# SPI clock = System clock/((clk_div+1)*2).
+		print('CLK DIV: %d' % clk_div)
+		print('SPI Mode: %d' % mode) 
+		data = self.command(struct.pack('<BBBBH', self.CMD_SPI_INIT, gpio_group & 1, clk_div & 0x7f, mode & 3, gpio_cs & 0x0fff), 6)
+		if data == None:
+			print('Error Init Ext.SPI! (%d)' % self.err, file=sys.stderr) 
+			return False
+		if gpio_group == 0:
+			print('SCK: GPIO_PA4')
+			print('SDO: GPIO_PA2')
+			print('SDI: GPIO_PA3')
+			if gpio_cs == 0:
+				print('SCN: GPIO_PD6')
+		else:                 
+			print('SCK: GPIO_PD7')
+			print('SDO: GPIO_PB7 ')
+			print('SDI: GPIO_PB6')
+			if gpio_cs == 0:
+				print('SCN: GPIO_PD2')
+		if gpio_cs != 0:
+			ps = chr(ord('A') + ((gpio_cs>>8) & 0xff))
+			pb = gpio_cs & 0xff;
+			pn = pb.bit_length() - 1
+			print('CS:  GPIO_P%c%d' % (ps, pn))
+		return True
+	# Read Ext SPI Blocks Flash to stream
+	def DumpExtFlash(self, offset = 0, size = 0x100):
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.SPI function only for TLSR8258!')
+			return False
+		offset &= 0xffffff
+		print('-------------------------------------------------------')
+		print('\rDump Ext.FLASH:')
+		rdsize = self.MAX_BUF_READ_SIZE
+		while size > 0:
+			if rdsize > size:
+				rdsize = size
+			data = self.command(struct.pack('<BBHBBBB', self.CMD_SPI_WRRD, 0, rdsize,  3, (offset>>16) & 0xff, (offset >>8) & 0xff, offset & 0xff), rdsize+6)
+			if data == None or self.wcnt != rdsize:
+				print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+				return False
+			hex_dump(offset, data[4:rdsize+4])
+			offset += rdsize
+			size -= rdsize
+		return True
+	# Test 
+	def TestExtFlash(self):
+		print('-------------------------------------------------------')
+		print('SPI-Flash search...')
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.SPI function only for TLSR8258!')
+			return False
+		rdsize = 4
+		data = self.command(struct.pack('<BBHB', self.CMD_SPI_WRRD, 0, rdsize,  0xAB), rdsize+6)
+		if data == None or self.wcnt != rdsize:
+			print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+			return False
+		x = data[rdsize+3]
+		if x > 10 and x < 0x23:
+			rdsize = 2
+			data = self.command(struct.pack('<BBHBHB', self.CMD_SPI_WRRD, 0, rdsize,  0x90, 0, 0), rdsize+6)
+			if data == None or self.wcnt != rdsize:
+				print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+				return False
+			m = data[4]
+			i = data[5]
+			if x == i:
+				rdsize = 3
+				data = self.command(struct.pack('<BBHB', self.CMD_SPI_WRRD, 0, rdsize,  0x9f), rdsize+6)
+				if data == None or self.wcnt != rdsize:
+					print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+					return False
+				if m == data[4]:
+					jedecid = (data[4]<<16) | (data[5]<<8) | data[6]
+					print(' Flash JEDEC ID: %06X, Size: %d kbytes' % (jedecid, (1<<(data[6]-10))))
+					print(' Unique ID: ', end='')
+					rdsize = 12
+					data = self.command(struct.pack('<BBHB', self.CMD_SPI_WRRD, 0, rdsize,  0x4B), rdsize+6)
+					if data == None or self.wcnt != rdsize:
+						print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+						return False
+					print(hex2str(data[8:rdsize+4]))
+				else:
+					hex_dump(0x9f, data[4:rdsize+4])
+			else:
+				hex_dump(0x90, data[4:rdsize+4])
+		else:
+			hex_dump(0xAB, data[4:rdsize+4])
+			print('Flash not found!')
+		return True
+	# Read Blocks Flash to stream
+	def ReadBlockExtFlash(self, stream, offset = 0, size = 0x80000):
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.SPI function only for TLSR8258!')
+			return False
+		offset &= 0xffffff
+		rdsize = 512
+		while size > 0:
+			if rdsize > size:
+				rdsize = size
+			print('\rRead from 0x%06x...' % offset, end = '')
+			data = self.command(struct.pack('<BBHBBBB', self.CMD_SPI_WRRD, 0, rdsize,  3, (offset>>16) & 0xff, (offset >>8) & 0xff, offset & 0xff), rdsize+6)
+			if data == None or self.wcnt != rdsize:
+				print('\rError Read Ext.Flash data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+				return False
+			stream.write(data[4:rdsize+4]);
+			size -= rdsize
+			offset += rdsize
+		print('\r                               \r',  end = '')
+		return True
+	# GPIO initialization on an external chip
+	def InitExtGPIO(self, pin = 0x210, func = 0, inp_en = 1, out_en = 0, value = 1):
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.SPI function only for TLSR8258!')
+			return False
+		pin &= 0x0fff
+		inp_en &= 1
+		out_en &= 1
+		value &= 1
+		ps = chr(ord('A') + ((pin>>8) & 0xff))
+		pb = pin & 0xff;
+		pn = pb.bit_length() - 1
+		print('-------------------------------------------------------')
+		print('GPIO_P%c%d Init:'% (ps, pn))
+		found_item = next((item for item in self.B85_GPIO_Function if item["id"] == func), None)
+		if found_item:
+			print(f' Function: {found_item["name"]}')
+		else:
+			print(' Function: (%d) - unknown!' % func)
+			return False
+		if inp_en == 0:
+			print(' Input: Disable')
+		else:
+			print(' Input: Enable')
+		if out_en == 0:
+			print(' Output: Disable')
+		else:
+			print(' Output: Enable')
+		print(' Value: %d' % value)
+		data = self.command(struct.pack('<BBBBHB', self.CMD_GPIO_INIT, func, inp_en, out_en, pin, value), 6)
+		if data == None or self.wcnt != 0:
+			print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+			return False
+		return True
+	# Ext.GPIO set up/down resistor 
+	def UpDownResExtGPIO(self, pin = 0x210, ptype = 0):
+		if self.pgm_ver_int < 9:
+			print('Attention: this function requires PGM version 0.0.0.9 or higher!')
+			return False
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.GPIO set up/down resistor function only for TLSR8258!')
+			return False
+		pin &= 0x0fff
+		ptype &= 3
+		ps = chr(ord('A') + ((pin>>8) & 0xff))
+		pb = pin & 0xff;
+		pn = pb.bit_length() - 1
+		print('GPIO_P%c%d set:'% (ps, pn), self.tab_name_udr[ptype])
+		data = self.command(struct.pack('<BBH', self.CMD_GPIO_UDR, ptype, pin), 6)
+		if data == None or self.wcnt != 0:
+			print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+			return False
+		return True
+	def UpDownResExtGPIO(self, pin = 0x210, ptype = 0):
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.GPIO set up/down resistor function only for TLSR8258!')
+			return False
+		pin &= 0x0fff
+		ptype &= 3
+		ps = chr(ord('A') + ((pin>>8) & 0xff))
+		pb = pin & 0xff;
+		pn = pb.bit_length() - 1
+		print('GPIO_P%c%d set:'% (ps, pn), self.tab_name_udr[ptype])
+		data = self.command(struct.pack('<BBH', self.CMD_GPIO_UDR, ptype, pin), 6)
+		if data == None or self.wcnt != 0:
+			print('\rError Read SWire data! (%d)' % self.err, file=sys.stderr)
+			return False
+		return True
+	def ReadAllExtGPIO(self):
+		if self.pgm_swaddrlen != 3:
+			print('\r\nExt.GPIO set up/down resistor function only for TLSR8258!')
+			return False
+		offset = 0x580
+		rdsize = 32
+		data = self.command(struct.pack('<BBHH', self.CMD_SWIRE_READ, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+		if data == None or self.wcnt != rdsize:
+			print('\rError Read SWire data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+			return False
+		offset = 0xbd
+		rdsize = 1
+		ieb = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+		if ieb == None or self.wcnt != rdsize:
+			print('\rError Read SWire data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+			return False
+		offset = 0xbf
+		dsb = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+		if dsb == None or self.wcnt != rdsize:
+			print('\rError Read SWire data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+			return False
+		offset = 0xc0
+		iec = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+		if iec == None or self.wcnt != rdsize:
+			print('\rError Read SWire data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+			return False
+		offset = 0xc2
+		dsc = self.command(struct.pack('<BBHH', self.CMD_SWIRE_AREAD, offset & 0xff, (offset>>8) & 0xffff, rdsize), rdsize+6)
+		if dsc == None or self.wcnt != rdsize:
+			print('\rError Read SWire data at 0x%06x! ' % offset, end = '', file=sys.stderr)
+			return False
+		oea = data[6] ^ 0xff;
+		oeb = data[14] ^ 0xff;
+		oec = data[22] ^ 0xff;
+		oed = data[30] ^ 0xff;
+		print("GPIO# PA:76543210 PB:76543210 PC:76543210 PD:76543210")
+		print(f" INP: PA:{data[4]:08b} PB:{data[12]:08b} PC:{data[20]:08b} PD:{data[28]:08b}")
+		print(f" OUT: PA:{data[7]:08b} PB:{data[15]:08b} PC:{data[23]:08b} PD:{data[31]:08b}")
+		print(f" IE:  PA:{data[5]:08b} PB:{ieb[4]:08b} PC:{iec[4]:08b} PD:{data[29]:08b}")
+		print(f" IE:  PA:{data[5]:08b} PB:{data[13]:08b} PC:{data[21]:08b} PD:{data[29]:08b}")
+		print(f" OE:  PA:{oea:08b} PB:{oeb:08b} PC:{oec:08b} PD:{oed:08b}")
+		print(f" DS:  PA:{data[9]:08b} PB:{dsb[4]:08b} PC:{dsc[4]:08b} PD:{data[33]:08b}")
+		print(f" GP:  PA:{data[10]:08b} PB:{data[18]:08b} PC:{data[26]:08b} PD:{data[34]:08b}")
+		print(f" IRQ: PA:{data[11]:08b} PB:{data[19]:08b} PC:{data[27]:08b} PD:{data[35]:08b}")
+		print(f" Low: PA:{data[8]:08b} PB:{data[16]:08b} PC:{data[24]:08b} PD:{data[32]:08b}")
+		return True
+
 
 def signal_handler(signal, frame):
 	print()
@@ -1442,7 +1759,7 @@ def main():
 
 	parser_write_flash = subparsers.add_parser(
 			'bkp',
-			help='Set break-point address (TLSR825x)')
+			help='Set break-point address (TLSR8258)')
 	parser_write_flash.add_argument('address', help='Write address', type=arg_auto_int)
 
 	parser_write_flash = subparsers.add_parser(
@@ -1458,16 +1775,49 @@ def main():
 	parser_read_flash.add_argument('filename', help='Name of binary file')
 
 	parser_read_flash = subparsers.add_parser(
-			'ro',
-			help='Read TLSR8208 OTP to binary file')
+			'wa',
+			help='Write file to Analog Registers')
+	parser_read_flash.add_argument('address', help='Start address', type=arg_auto_int)
+	parser_read_flash.add_argument('filename', help='Name of binary file')
+
+	parser_read_flash = subparsers.add_parser(
+			'esi',
+			help='External SPI Init')
+	parser_read_flash.add_argument('clk_div', help='CLK divisor (0..0x7F)', type=arg_auto_int)
+	parser_read_flash.add_argument('mode', help='SPI mode: 0..3', type=arg_auto_int)
+	parser_read_flash.add_argument('gpio_gr', help='GPIO group 0 or 1', type=arg_auto_int)
+	parser_read_flash.add_argument('gpio_cs', help='GPIO for CS', type=arg_auto_int)
+
+	parser_read_flash = subparsers.add_parser(
+			'erf',
+			help='Read External SPI-Flash to binary file')
 	parser_read_flash.add_argument('address', help='Start address', type=arg_auto_int)
 	parser_read_flash.add_argument('size', help='Size of region', type=arg_auto_int)
 	parser_read_flash.add_argument('filename', help='Name of binary file')
 
 	parser_read_flash = subparsers.add_parser(
-			'wa',
-			help='Write file to Analog Registers')
+			'gie',
+			help='GPIO initialization on an external chip')
+	parser_read_flash.add_argument('pin', help='Pin number', type=arg_auto_int)
+	parser_read_flash.add_argument('func', help='GPIO Function', type=arg_auto_int)
+	parser_read_flash.add_argument('ie', help='Input enable', type=arg_auto_int)
+	parser_read_flash.add_argument('oe', help='Output enable', type=arg_auto_int)
+	parser_read_flash.add_argument('val', help='Out Value', type=arg_auto_int)
+
+	parser_read_flash = subparsers.add_parser(
+			'udr',
+			help='Ext.GPIO set up/down resistor')
+	parser_read_flash.add_argument('pin', help='Pin number', type=arg_auto_int)
+	parser_read_flash.add_argument('pt', help='Pull Type', type=arg_auto_int)
+
+	parser_read_flash = subparsers.add_parser(
+			'egr', help='Read All GPIO from external chip')
+
+	parser_read_flash = subparsers.add_parser(
+			'ro',
+			help='Read TLSR8208 OTP to binary file')
 	parser_read_flash.add_argument('address', help='Start address', type=arg_auto_int)
+	parser_read_flash.add_argument('size', help='Size of region', type=arg_auto_int)
 	parser_read_flash.add_argument('filename', help='Name of binary file')
 
 	parser_read_flash = subparsers.add_parser(
@@ -1563,13 +1913,13 @@ def main():
 			if not pgm.Activate(args.act):
 				pgm.close()
 				sys.exit(1)
-	if args.act < 0: # No Hard reset (Pin RST set '0'), MCU Soft Reset + Activate x ms
+	if args.act < 0: # No Hard reset (Pin RST set '0'), MCU Soft Reset + Activate 70 ms
 		print('MCU Reboot...', end = ' ')
 		if not pgm.WriteRegsData(0x6f, b'\x20'):
 			pgm.close()
 			sys.exit(1)
 		print('ok')
-		if not pgm.Activate(-args.act): # Activate x ms
+		if not pgm.Activate(70): # Activate 70 ms
 			pgm.close()
 			sys.exit(1)
 	if not args.zw:
@@ -1589,6 +1939,7 @@ def main():
 	print('=== Process ===========================================')
 	if args.operation == 'rs' \
 	or args.operation == 'rf' \
+	or args.operation == 'erf' \
 	or args.operation == 'ro' \
 	or args.operation == 'ra':
 		offset = args.address & 0x00ffffff
@@ -1611,6 +1962,9 @@ def main():
 		elif args.operation == 'rf':
 			print('Read Flash from 0x%06x to 0x%06x...' % (offset, offset + size))
 			ret = pgm.ReadBlockFlash(stream, offset, size)
+		elif args.operation == 'erf':
+			print('Read Ext.Flash from 0x%06x to 0x%06x...' % (offset, offset + size))
+			ret = pgm.ReadBlockExtFlash(stream, offset, size)
 		elif args.operation == 'ra':
 			if size > 0x100 or offset + size > 0x100:
 				print('Warning: Maximum number of analog registers 256!')
@@ -1705,6 +2059,52 @@ def main():
 			sys.exit(1)
 		ret = pgm.ReadFlashStatus()
 		if ret == None:
+			pgm.close()
+			sys.exit(1)
+	elif args.operation == 'esi':
+		if not pgm.ReadChipID():
+			pgm.close()
+			sys.exit(1)
+		if pgm.ext_chip == 'TLSR8258':
+			if not pgm.InitExtSPI(args.gpio_gr, args.clk_div, args.mode, args.gpio_cs):
+				pgm.close()
+				sys.exit(1)
+			if not pgm.TestExtFlash():
+				pgm.close()
+				sys.exit(1)
+			if not pgm.DumpExtFlash(0, 256):
+				pgm.close()
+				sys.exit(1)
+		else:
+			print('\r\nSPI function only for TLSR8258!')
+			pgm.close()
+			sys.exit(1)
+	elif args.operation == 'gie':
+		if not pgm.ReadChipID():
+			pgm.close()
+			sys.exit(1)
+		if pgm.ext_chip == 'TLSR8258':
+			if not pgm.InitExtGPIO(args.pin, args.func, args.ie, args.oe, args.val):
+				pgm.close()
+				sys.exit(1)
+		else:
+			print('\r\nInitExtGPIO function only for TLSR8258!')
+			pgm.close()
+			sys.exit(1)
+	elif args.operation == 'udr':
+		if not pgm.ReadChipID():
+			pgm.close()
+			sys.exit(1)
+		if pgm.ext_chip == 'TLSR8258':
+			if not pgm.UpDownResExtGPIO(args.pin, args.pt):
+				pgm.close()
+				sys.exit(1)
+		else:
+			print('\r\nExt.GPIO set up/down resistor function only for TLSR8258!')
+			pgm.close()
+			sys.exit(1)
+	elif args.operation == 'egr':
+		if not pgm.ReadAllExtGPIO():
 			pgm.close()
 			sys.exit(1)
 	elif args.operation == 'i':

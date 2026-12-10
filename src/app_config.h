@@ -80,14 +80,19 @@ extern "C" {
 //#define DEVICE_ZG204ZV2_TH	56 // ZigBee only, HOBEIAN-ZG-204ZV T&H + LUX + Radar Sensor XBR818 (HOBEIAN GPIO)
 //#define DEVICE_ZG204ZV2		57 // ZigBee only, HOBEIAN-ZG-204ZV without T&H, LUX + Radar Sensor XBR818
 #define DEVICE_ZBEACON2TH01_SHTC3	58  // ZBEACON-TH01 v2.0 PCB variant: SHTC3, SDA/SCL swapped, no TX pad (TS0201_TZ3000_rdhukkmi)
-//#define DEVICE_TH03_ZBPS		59 // Tuya TH03 Zigbee LCD, PCB TH03_ZBPS1.0, TLSR8656, LCD VKL060, GXHTV4 (SHT4x)
+#define DEVICE_TH03_ZBPS		59 // Tuya TH03 Zigbee LCD, PCB TH03_ZBPS1.0, TLSR8656, LCD VKL060, GXHTV4 (SHT4x)
 //#define DEVICE_ZG204ZS		60 // ZigBee only, HOBEIAN/Tuya ZG-204ZS / ZG-204ZM PIR + mmWave Radar RC2417 + LUX
 //#define DEVICE_KCTW1Z			61 // Tuya KCTW1Z / Moes ZSS-KB-TH, ZigBee LCD, SHT40, CR2032
 #define DEVICE_MJWSD07MMC		62 // Xiaomi Bloetooth Temp & Humidity & CO2 BLE Sensor
-//#define DEVICE_NEXT			63 // ?
+//#define DEVICE_TS0202_PIR3	63 // TS0202_TZ3000_6ygjfyll, PIR BS-612, CR2450
+//#define DEVICE_ZG204Z			64 // HOBEIAN ZG-204Z PIR, CR2450 (PCB ZG-204ZL-3.0 without lux)
+//65..69 Temporarily reserved
+//#define DEVICE_ZG205Z			70 // HOBEIAN ZG-205Z/A (router), https://github.com/nielstron/zg205z-firmware, https://github.com/pvvx/pvvx.github.io/issues/48
+//#define DEVICE_ZG204ZS_V52	71 // ZigBee only, ZG-204ZS / ZG-204ZM PCB with radar UART PD7/PA0, LED PB4, button PD3 (https://github.com/pvvx/pvvx.github.io/issues/50)
+//#define DEVICE_NEXT			72 // ?
 
 #ifndef DEVICE_TYPE
-#define DEVICE_TYPE			DEVICE_MJWSD07MMC // DEVICE_LYWSD03MMC
+#define DEVICE_TYPE			DEVICE_TB03F // DEVICE_LYWSD03MMC
 #endif
 
 // supported services by the device (bits)
@@ -178,6 +183,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define EPD_SHD				GPIO_PC4 // should be high
 #define PULL_WAKEUP_SRC_PC4 PM_PIN_PULLUP_10K
@@ -284,6 +291,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define EPD_RST2			GPIO_PB7 // should be high
 #define PULL_WAKEUP_SRC_PB7 PM_PIN_PULLUP_1M
@@ -397,6 +406,9 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
+
 
 #define EPD_SHD				GPIO_PA1 // should be high
 #define PULL_WAKEUP_SRC_PA1 PM_PIN_PULLUP_10K
@@ -532,6 +544,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #if (DEV_SERVICES & SERVICE_TH_TRG)
 
@@ -657,6 +671,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define GPIO_TRG			GPIO_PB1
 #define PB1_INPUT_ENABLE	1
@@ -809,6 +825,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define PULL_WAKEUP_SRC_PD7	PM_PIN_PULLUP_1M // UART TX
 
@@ -884,6 +902,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_TRG			GPIO_PA5	// Trigger, output, pcb mark "reset"
 #define PA5_INPUT_ENABLE	1
@@ -991,7 +1011,6 @@ extern "C" {
 )
 #endif
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		1
@@ -1014,6 +1033,8 @@ extern "C" {
 #define I2C_GROUP 	I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_KEY2			GPIO_PC0
 #define PC0_INPUT_ENABLE	1
@@ -1087,7 +1108,6 @@ extern "C" {
 		| SERVICE_LED \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		1
@@ -1110,6 +1130,8 @@ extern "C" {
 #define I2C_GROUP 	I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_KEY2			GPIO_PB5
 #define PB5_INPUT_ENABLE	1
@@ -1186,7 +1208,6 @@ extern "C" {
 )
 #endif
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		1
@@ -1209,6 +1230,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_KEY2			GPIO_PB4
 #define PB4_INPUT_ENABLE	1
@@ -1322,6 +1345,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define GPIO_KEY2			GPIO_PA7
 #define PA7_INPUT_ENABLE	1
@@ -1721,6 +1746,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #if 1 // =1 if Debug SWire
 #define GPIO_KEY2			GPIO_PA0
@@ -1873,6 +1900,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 // I2C LCD
 #define I2C_SCL_LCD			GPIO_PB1
@@ -1928,6 +1957,115 @@ extern "C" {
 #define PULL_WAKEUP_SRC_PD4 RDS1_PULLUP
 #endif
 
+#elif DEVICE_TYPE == DEVICE_TH03_ZBPS
+
+/*
+TLSR8656F512ET32 (TLSR825x)
+
+GPIO_PA0 - SDA, used I2C Sensor (GXHTV4 = SHT4x clone)
+GPIO_PA1 - SCL, used I2C LCD (VKL060)
+GPIO_PA7 - SWS
+GPIO_PB0 - Sensor power ("1") + VBAT ADC
+GPIO_PC0 - DO NOT DRIVE (TheMysticle: driving or configuring it as I/O crashes the board)
+GPIO_PC1 - DO NOT DRIVE (same as PC0)
+GPIO_PD3 - KEY (to GND)
+GPIO_PD4 - SCL, used I2C Sensor
+GPIO_PD7 - SDA, used I2C LCD
+
+P2 header (top to bottom): GND, SWS, +3.3V
+
+LCD: VKL060 (BL55028 compatible commands), I2C addr 0x3E, display RAM starts at 0x0B.
+Segment map is the same as TH03.
+*/
+
+#define DEV_SERVICES ( SERVICE_OTA\
+		| SERVICE_OTA_EXT \
+		| SERVICE_PINCODE \
+		| SERVICE_BINDKEY \
+		| SERVICE_HISTORY \
+		| SERVICE_SCREEN \
+		| SERVICE_LE_LR \
+		| SERVICE_THS \
+		| SERVICE_RDS \
+		| SERVICE_KEY \
+		| SERVICE_TIME_ADJUST \
+		| SERVICE_TH_TRG \
+)
+
+#define USE_FLASH_SERIAL_UID	1
+
+#define USE_EPD				0 // min update time ms
+
+#define USE_SENSOR_CHT8305		0
+#define USE_SENSOR_CHT8215		0
+#define USE_SENSOR_AHT20_30		0
+#define USE_SENSOR_SHT4X		1
+#define USE_SENSOR_SHTC3		0
+#define USE_SENSOR_SHT30		0
+
+#define SHL_ADC_VBAT		B0P  // "B0P" in adc.h
+#define GPIO_VBAT			GPIO_PB0 // missing pin on case TLSR8253F512ET32
+#define PB0_INPUT_ENABLE	1
+#define PB0_DATA_OUT		1
+#define PB0_OUTPUT_ENABLE	1
+#define PB0_FUNC			AS_GPIO
+
+// I2C Sensor
+#define I2C_MAX_SPEED 		400000 // 400 kHz
+#define I2C_SCL 			GPIO_PD4
+#define PD4_FUNC			AS_GPIO
+#define PD4_INPUT_ENABLE	1
+#define PD4_OUTPUT_ENABLE	0
+#define PD4_DATA_OUT		0
+#define PULL_WAKEUP_SRC_PD4	PM_PIN_PULLUP_10K
+#define I2C_SDA 			GPIO_PA0
+#define PA0_FUNC			AS_GPIO
+#define PA0_INPUT_ENABLE	1
+#define PA0_OUTPUT_ENABLE	0
+#define PA0_DATA_OUT		0
+#define PULL_WAKEUP_SRC_PA0	PM_PIN_PULLUP_10K
+
+// I2C LCD
+#define I2C_SCL_LCD			GPIO_PA1
+#define I2C_SDA_LCD			GPIO_PD7
+#define PA1_INPUT_ENABLE	1
+#define PA1_DATA_OUT		0
+#define PA1_OUTPUT_ENABLE	0
+#define PA1_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PA1	PM_PIN_PULLUP_10K
+#define PD7_INPUT_ENABLE	1
+#define PD7_DATA_OUT		0
+#define PD7_OUTPUT_ENABLE	0
+#define PD7_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD7	PM_PIN_PULLUP_10K
+
+#define GPIO_TRG			GPIO_PB1
+#define PB1_INPUT_ENABLE	1
+#define PB1_DATA_OUT		0
+#define PB1_OUTPUT_ENABLE	0
+#define PB1_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB1	PM_PIN_PULLDOWN_100K
+
+#if (DEV_SERVICES & SERVICE_KEY)
+// PD3 - key
+#define GPIO_KEY2			GPIO_PD3	// key "Connect"
+#define PD3_INPUT_ENABLE	1
+#define PD3_DATA_OUT		0
+#define PD3_OUTPUT_ENABLE	0
+#define PD3_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD3 PM_PIN_PULLUP_1M
+
+#define RDS1_PULLUP			PM_PIN_PULLUP_1M
+#define GPIO_RDS1 			GPIO_PB7	// Reed Switch, Input
+#define PB7_INPUT_ENABLE	1
+#define PB7_DATA_OUT		0
+#define PB7_OUTPUT_ENABLE	0
+#define PB7_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB7 RDS1_PULLUP
+#else
+#error "SERVICE_KEY"
+#endif
+
 #elif DEVICE_TYPE == DEVICE_LKTMZL02
 
 // TLSR8258
@@ -1964,8 +2102,6 @@ extern "C" {
 		| SERVICE_LED \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
-
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		0
@@ -1989,6 +2125,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 // I2C LCD
 #define I2C_SCL_LCD			GPIO_PC4
@@ -2079,8 +2217,6 @@ extern "C" {
 )
 
 
-#define ZIGBEE_TUYA_OTA 	1
-
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		0
@@ -2104,6 +2240,8 @@ extern "C" {
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
 #define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_TRG			GPIO_PB5
 #define PB5_INPUT_ENABLE	1
@@ -2196,7 +2334,6 @@ extern "C" {
 )
 #endif
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		1
@@ -2309,8 +2446,6 @@ extern "C" {
 		| SERVICE_LED \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
-
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		1
@@ -2391,7 +2526,6 @@ extern "C" {
 )
 
 #define USE_FLASH_SERIAL_UID	1
-#define ZIGBEE_TUYA_OTA   		1
 #define USE_EPD            		0 // min update time ms
 
 #define USE_SENSOR_CHT8305      1
@@ -2479,7 +2613,6 @@ GPIO_D7 - SDA
 )
 
 #define USE_FLASH_SERIAL_UID	1
-#define ZIGBEE_TUYA_OTA   		1
 #define USE_EPD           		0 // min update time ms
 
 #define USE_SENSOR_CHT8305      1
@@ -2567,7 +2700,6 @@ GPIO_D7 - SDA
 		| SERVICE_LED \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		0
@@ -2692,8 +2824,10 @@ GPIO_D7 - SDA
 #define I2C_SDA 			GPIO_PC2
 #define I2C_SCL 			GPIO_PC3
 #define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
-//#define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
-//#define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
+#define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
 
 #define GPIO_TRG			GPIO_PD7	// Trigger, output
 #define PD7_INPUT_ENABLE	1
@@ -2759,6 +2893,10 @@ GPIO_D7 - SDA
 #define I2C_SDA 			GPIO_PC0
 #define I2C_SCL 			GPIO_PC1
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
+#define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
+#define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define SENSOR_SLEEP_MEASURE	1
 
@@ -2836,7 +2974,6 @@ GPIO_D7 - SDA
 )
 
 #define USE_FLASH_SERIAL_UID	1
-#define ZIGBEE_TUYA_OTA   1
 #define USE_EPD            0 // min update time ms
 
 #define USE_SENSOR_CHT8305      1
@@ -2921,7 +3058,6 @@ GPIO_D7 - SDA
 )
 
 #define USE_FLASH_SERIAL_UID    1
-#define ZIGBEE_TUYA_OTA         1
 #define USE_EPD                 0
 
 #define USE_SENSOR_CHT8305      0
@@ -3040,6 +3176,8 @@ GPIO_D7 - SDA
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define EPD_SHD				GPIO_PB1 // should be high
 #define PULL_WAKEUP_SRC_PB1 PM_PIN_PULLUP_10K
@@ -3144,7 +3282,6 @@ GPIO_PD7 - LED to +Vbat
 		| SERVICE_RDS \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define SHL_ADC_VBAT		B0P  // "B0P" in adc.h
@@ -3242,7 +3379,6 @@ GPIO_PD7 - LED to +Vbat
 		| SERVICE_RDS \
 )
 
-#define ZIGBEE_TUYA_OTA 	1
 #define USE_EPD				0 // min update time ms
 
 #define USE_SENSOR_CHT8305		0
@@ -3368,7 +3504,6 @@ GPIO_PD7 - LED to +Vbat
 )
 
 #define USE_EPD					0 // min update time ms
-#define ZIGBEE_TUYA_OTA 		1
 //#define USE_FLASH_SERIAL_UID	1
 
 #define USE_SENSOR_CHT8305		0
@@ -3452,7 +3587,6 @@ GPIO_PD7 - LED to +Vbat
 )
 
 #define USE_FLASH_SERIAL_UID    1
-#define ZIGBEE_TUYA_OTA         1
 #define USE_EPD                 0
 
 #define USE_SENSOR_CHT8305      0
@@ -3624,6 +3758,8 @@ GPIO_PD7 - LED to +Vbat
 #define I2C_GROUP 			I2C_GPIO_GROUP_C0C1
 #define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_10K
 #define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_10K
+#define PC0_INPUT_ENABLE	1
+#define PC1_INPUT_ENABLE	1
 
 #define PULL_WAKEUP_SRC_PD7	PM_PIN_PULLUP_1M // UART TX
 

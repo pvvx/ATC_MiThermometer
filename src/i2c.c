@@ -8,9 +8,56 @@
 #include "app.h"
 #include "drivers/8258/gpio_8258.h"
 
+
+/**
+ * @brief      This function selects a pin port for I2C interface.
+ * @param[in]  i2c_pin_group - the pin port selected as I2C interface pin port.
+ * @return     none
+ * 	A3:5b7[0] set 1 as spi input,set 0 not as spi input ;5b7[4] set 1 as i2c input ,set 0 not as i2c input
+ *	A4:5b7[1] set 1 as spi input,set 0 not as spi input ;5b7[5] set 1 as i2c input ,set 0 not as i3c input
+ *	B6:5b7[2] set 1 as spi input,set 0 not as spi input ;5b7[6] set 1 as i2c input ,set 0 not as i4c input
+ *	D7:5b7[3] set 1 as spi input,set 0 not as spi input ;5b7[7] set 1 as i2c input ,set 0 not as i5c input
+ */
+static inline void _i2c_gpio_set(I2C_GPIO_GroupTypeDef i2c_pin_group)
+{
+	GPIO_PinTypeDef sda, scl;
+
+	if(i2c_pin_group == I2C_GPIO_GROUP_A3A4){
+		sda = GPIO_PA3;
+		scl = GPIO_PA4;
+		reg_pin_i2c_spi_en |= (FLD_PIN_PA3_I2C_EN | FLD_PIN_PA4_I2C_EN);
+		reg_pin_i2c_spi_en &= ~(FLD_PIN_PA3_SPI_EN | FLD_PIN_PA4_SPI_EN);
+	}
+	else if(i2c_pin_group == I2C_GPIO_GROUP_B6D7){
+		sda = GPIO_PB6;
+		scl = GPIO_PD7;
+		reg_pin_i2c_spi_en |= (FLD_PIN_PB6_I2C_EN | FLD_PIN_PD7_I2C_EN);
+		reg_pin_i2c_spi_en &= ~(FLD_PIN_PB6_SPI_EN | FLD_PIN_PD7_SPI_EN);
+	}
+	else if(i2c_pin_group == I2C_GPIO_GROUP_C0C1){
+		sda = GPIO_PC0;
+		scl = GPIO_PC1;
+	}
+	else if(i2c_pin_group == I2C_GPIO_GROUP_C2C3){
+		sda = GPIO_PC2;
+		scl = GPIO_PC3;
+	}
+	else{ //ERR
+		sda = 0;
+		scl = 0;
+	}
+// Initialized in main.c -> _gpio_init()
+//	gpio_set_input_en(sda, 1);//enable sda input
+//	gpio_set_input_en(scl, 1);//enable scl input
+//	gpio_setup_up_down_resistor(sda, PM_PIN_PULLUP_10K);
+//	gpio_setup_up_down_resistor(scl, PM_PIN_PULLUP_10K);
+	gpio_set_func(sda, AS_I2C);
+	gpio_set_func(scl, AS_I2C);
+}
+
 _attribute_ram_code_
 void init_i2c(void) {
-	i2c_gpio_set(I2C_GROUP); // I2C_GPIO_GROUP_C0C1, I2C_GPIO_GROUP_C2C3, I2C_GPIO_GROUP_B6D7, I2C_GPIO_GROUP_A3A4
+	_i2c_gpio_set(I2C_GROUP); // I2C_GPIO_GROUP_C0C1, I2C_GPIO_GROUP_C2C3, I2C_GPIO_GROUP_B6D7, I2C_GPIO_GROUP_A3A4
 #ifdef  I2C_MAX_SPEED
 #if I2C_MAX_SPEED < 400000
 	reg_i2c_speed = CLOCK_SYS_CLOCK_HZ/(4*I2C_MAX_SPEED); // ? kHz
@@ -241,8 +288,8 @@ int I2CBusUtr(void * outdata, i2c_utr_t * tr, u32 wrlen) {
 #define I2C_TCLK_US	10 // 0.625 us (in 1/16 us)
 #endif
 
-_attribute_ram_code_ void sleep_us16(unsigned int us16)
-{
+_attribute_ram_code_
+void sleep_us16(unsigned int us16) {
 	unsigned int t = reg_system_tick;
 	while((unsigned int)(reg_system_tick - t) < us16) {
 	}
