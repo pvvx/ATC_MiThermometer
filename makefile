@@ -61,7 +61,7 @@ GCC_FLAGS := \
 -fshort-wchar \
 -fms-extensions
 
-INCLUDE_PATHS := -I$(TEL_PATH)/components -I$(PROJECT_PATH)
+INCLUDE_PATHS := -I ./src/inc -I$(TEL_PATH)/components -I$(PROJECT_PATH)
 
 GCC_FLAGS += $(TEL_CHIP)
 GCC_FLAGS += $(POJECT_DEF)
