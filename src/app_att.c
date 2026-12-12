@@ -102,7 +102,7 @@ static const u8 my_FirmStr[] = {FIRMWARE_STR};
 #if defined(MI_HW_VER_FADDR) || (BOARD_TYPE == BOARD_LYWSD03MMC)
 RAM u8 my_HardStr[4];
 #else
-static const u8 my_HardStr[] = {'V','0'+(BOARD_TYPE / 10),'.','0'+(BOARD_TYPE % 10)};
+static const u8 my_HardStr[] = {'V','0'+(BOARD_TYPE / 100), '0'+(BOARD_TYPE / 10),'0'+(BOARD_TYPE % 10)};
 #endif
 #else
 static const u8 my_HardStr[] = {HARDWARE_STR}
