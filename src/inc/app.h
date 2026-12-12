@@ -54,15 +54,15 @@ typedef struct __attribute__((packed)) _cfg_t {
 	struct __attribute__((packed)) {
 		u8 advertising_type	: 2; // 0 - atc1441, 1 - Custom (pvvx), 2 - Mi, 3 - BTHome
 		u8 comfort_smiley	: 1;
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		u8 x100				: 1;
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 		u8 show_battery			: 1;
 #else
 		u8 show_time_smile	: 1; // show clock
 #endif
 		u8 temp_F_or_C		: 1;
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)  || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN)  || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		u8 time_am_pm		: 1;
 #else
 		u8 show_batt_enabled : 1;
@@ -105,7 +105,7 @@ typedef struct __attribute__((packed)) _cfg_t {
 	 * 4 = Battery V
 	 * 5 = External number & symbols
 	 * */
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		u8 screen_type	: 3;
 #else
 		u8 smiley 		: 3;	// 0..7 (if comfort_smiley == 0)
@@ -125,7 +125,7 @@ typedef struct __attribute__((packed)) _cfg_t {
 		u8 adv_interval_delay	: 4; // 0..15,  in 0.625 ms, a pseudo-random value in the range from 0 to X ms is added to a fixed advInterval so that advertising events change over time.
 		u8 reserved				: 2;
 		u8 date_ddmm			: 1; // display mm:dd (MJWSD05MMC en)
-#if (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if (BOARD_TYPE == BOARD_LYWSD02MMC)
 		u8 show_day_of_week		: 1; // display day of week (LYWSD02MMC)
 #else
 		u8 not_day_of_week		: 1; // do not display day of week (MJWSD05MMC)
@@ -147,11 +147,11 @@ extern const cfg_t def_cfg;
 #if (DEV_SERVICES & SERVICE_SCREEN)
 /* Warning: MHO-C401 Symbols: "%", "°Г", "(  )", "." have one control bit! */
 typedef struct __attribute__((packed)) _external_data_t {
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 	s32		number; // -999.50..19995.50, x0.01
 	u16 	vtime_sec; // validity time, in sec
 	struct __attribute__((packed)) {
-#if (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD07MMC)
 		/* Off, 1, 2, 3 */
 		u8 busy				: 3;
 		u8 battery			: 1;

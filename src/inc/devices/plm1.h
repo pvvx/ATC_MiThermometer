@@ -1,0 +1,167 @@
+#ifndef _DEVICE_PLM1
+#define _DEVICE_PLM1
+
+#define DEV_SERVICES ( SERVICE_OTA\
+		| SERVICE_OTA_EXT \
+		| SERVICE_PINCODE \
+		| SERVICE_BINDKEY \
+		| SERVICE_HISTORY \
+		| SERVICE_LE_LR \
+		| SERVICE_KEY \
+		| SERVICE_TIME_ADJUST \
+		| SERVICE_LED \
+		| SERVICE_PLM \
+)
+//| SERVICE_RDS
+//| SERVICE_TH_TRG
+
+#define MODEL_STR  		"PLM-1" // ndef -> "DIY"
+#define MANUFACT_STR	"Tuya" // ndef -> "DIY"
+//#define SOFTWARE_STR	"?" // ndef -> 'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)
+//#define FIRMWARE_STR	"?" // ndef -> "github.com/pvvx"
+//#define HARDWARE_STR	"?" // ndef -> 'V','0'+(BOARD_TYPE / 10),'.','0'+(BOARD_TYPE % 10)
+//#define SERIAL_STR	"?" // ndef -> Set my_SerialStr "$SOC_ID_Rev-$FLASH_JEDEC-$FLASH_UID"
+
+#define USE_EPD				0 // min update time ms
+
+#define USE_SENSOR_CHT8305		0
+#define USE_SENSOR_CHT8215		0
+#define USE_SENSOR_AHT20_30		0
+#define USE_SENSOR_SHT4X		0
+#define USE_SENSOR_SHTC3		0
+#define USE_SENSOR_SHT30		0
+
+#define SENSOR_SLEEP_MEASURE	0
+
+#define SHL_ADC_VBAT		B0P  // "B0P" in adc.h
+#define GPIO_VBAT			GPIO_PB0 // missing pin on case TLSR8251F512ET24
+#define PB0_INPUT_ENABLE	1
+#define PB0_DATA_OUT		1
+#define PB0_OUTPUT_ENABLE	1
+#define PB0_FUNC			AS_GPIO
+
+#ifdef TEST_PLM1  // My PLM
+
+#define GPIO_KEY2			GPIO_PD4
+#define PD4_INPUT_ENABLE	1
+#define PD4_DATA_OUT		0
+#define PD4_OUTPUT_ENABLE	0
+#define PD4_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD4	PM_PIN_PULLUP_10K
+
+#define GPIO_LED			GPIO_PD2
+#define LED_ON				0
+#define PD2_INPUT_ENABLE	1
+#define PD2_DATA_OUT		1
+#define PD2_OUTPUT_ENABLE	0
+#define PD2_FUNC			AS_GPIO
+
+#define GPIO_TRG			GPIO_PC3
+#define PC3_INPUT_ENABLE	1
+#define PC3_DATA_OUT		0
+#define PC3_OUTPUT_ENABLE	0
+#define PC3_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLDOWN_100K
+
+#define RDS1_PULLUP			PM_PIN_PULLUP_10K
+#define GPIO_RDS1 			GPIO_PD7
+#define PD7_INPUT_ENABLE	1
+#define PD7_DATA_OUT		0
+#define PD7_OUTPUT_ENABLE	0
+#define PD7_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD7 RDS1_PULLUP
+
+#define USE_SENSOR_PWMRH	1
+// PWM
+#define PWM_PIN			GPIO_PC1
+#define AS_PWMx			AS_PWM0
+#define PWM_ID			PWM0_ID
+#define PC1_INPUT_ENABLE	1
+#define PC1_DATA_OUT		0
+#define PC1_OUTPUT_ENABLE	0
+#define PC1_FUNC			AS_GPIO
+//#define PULL_WAKEUP_SRC_PC1	PM_PIN_PULLUP_1M
+// ADC
+#define GPIO_RHI		GPIO_PB5
+#define CHNL_RHI		6 //B5P
+#define PB5_DATA_OUT		0
+#define PB5_OUTPUT_ENABLE	0
+//#define PULL_WAKEUP_SRC_PB5	PM_PIN_PULLUP_1M
+#define PB5_DATA_STRENGTH	0
+
+#define USE_SENSOR_NTC	1
+
+#define GPIO_NTC_IN		GPIO_PB4
+#define CHNL_NTC		5 //B4P
+#define GPIO_NTC_OFF	GPIO_PB1
+#define PB1_INPUT_ENABLE	1
+#define PB1_DATA_OUT		0
+#define PB1_OUTPUT_ENABLE	0
+#define PB1_FUNC			AS_GPIO
+
+#else
+
+// TLSR8250F512ET32 (BT3L Tuya module ECF-SGS01-A rev1.3)
+
+// GPIO_PB1 - NTC_OFF
+// GPIO_PB4 - PWM
+// GPIO_PB5 - RH_IN
+// GPIO_PB7 - NTC_IN
+// GPIO_PA0 - KEY
+// GPIO_PC0 - LED
+
+#define GPIO_KEY2			GPIO_PA0
+#define PA0_INPUT_ENABLE	1
+#define PA0_DATA_OUT		0
+#define PA0_OUTPUT_ENABLE	0
+#define PA0_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PA0	PM_PIN_PULLUP_10K
+
+#define GPIO_LED			GPIO_PC0
+#define LED_ON				0
+#define PC0_INPUT_ENABLE	1
+#define PC0_DATA_OUT		1
+#define PC0_OUTPUT_ENABLE	0
+#define PC0_FUNC			AS_GPIO
+//#define PULL_WAKEUP_SRC_PC0	PM_PIN_PULLUP_1M
+
+#define GPIO_TRG			GPIO_PD2
+#define PD2_INPUT_ENABLE	1
+#define PD2_DATA_OUT		0
+#define PD2_OUTPUT_ENABLE	0
+#define PD2_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD2	PM_PIN_PULLDOWN_100K
+
+#define RDS1_PULLUP			PM_PIN_PULLUP_10K
+#define GPIO_RDS1 			GPIO_PD7
+#define PD7_INPUT_ENABLE	1
+#define PD7_DATA_OUT		0
+#define PD7_OUTPUT_ENABLE	0
+#define PD7_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD7 RDS1_PULLUP
+
+#define USE_SENSOR_PWMRH	1
+// PWM
+#define PWM_PIN			GPIO_PB4
+#define AS_PWMx			AS_PWM4
+#define PWM_ID			PWM4_ID
+// ADC
+#define GPIO_RHI		GPIO_PB5
+#define CHNL_RHI		6 //B5P
+
+#define USE_SENSOR_NTC	1
+
+#define GPIO_NTC_IN		GPIO_PB7
+#define CHNL_NTC		8 //B7P
+#define GPIO_NTC_OFF	GPIO_PB1
+#define PB1_INPUT_ENABLE	1
+#define PB1_DATA_OUT		0
+#define PB1_OUTPUT_ENABLE	0
+#define PB1_FUNC			AS_GPIO
+
+#endif
+
+#define USE_AVERAGE_BATTERY 1  // =0 - Off, =1 - On
+#define USE_AVERAGE_TH_SHL  2  // 1<<2 = 4, 1<<3 = 8, ...
+
+#endif // _DEVICE_PLM1

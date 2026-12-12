@@ -9,8 +9,8 @@
 
 typedef struct _lcd_flg_t {
 	u32 chow_ext_ut; // count chow ext.vars validity time, in sec
-#if !((DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC))
-#if (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if !((BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC))
+#if (BOARD_TYPE == BOARD_LYWSD02MMC)
 	u32 min_step_time_update_lcd; // = cfg.min_step_time_update_lcd * (50 * CLOCK_16M_SYS_TIMER_CLK_1MS)
 	u32 tim_last_chow; // timer show lcd >= 1.5 sec
 	u8 update_next_measure; 	  // flag update LCD if next_measure
@@ -47,7 +47,7 @@ extern lcd_flg_t lcd_flg;
 
 extern u8 lcd_i2c_addr; // LCD controller I2C address
 
-#if  !((DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC))
+#if  !((BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC))
 /* CGG1 no symbol 'smiley' ! */
 #define SMILE_HAPPY 5 		// "(^-^)" happy
 #define SMILE_SAD   6 		// "(-^-)" sad
@@ -90,7 +90,7 @@ void show_temp_symbol(u8 symbol);
  * 5 = "vVv" happy
  * 6 = "^-^" sad
  * 7 = "oOo" */
-#if	(DEVICE_TYPE != DEVICE_CGDK2)
+#if	(BOARD_TYPE != BOARD_CGDK2)
 void show_smiley(u8 state);
 #endif
 
@@ -101,8 +101,8 @@ void show_ble_symbol(bool state);
 #if	USE_DISPLAY_CLOCK
 void show_clock(void);
 #endif
-////////// DEVICE_TYPE //////////
-#if DEVICE_TYPE == DEVICE_MHO_C401
+////////// BOARD_TYPE //////////
+#if BOARD_TYPE == BOARD_MHO_C401
 
 #define SHOW_OTA_SCREEN()
 #define SET_LCD_UPDATE() { lcd_flg.update = 1; lcd_flg.update_next_measure = 0; }
@@ -116,7 +116,7 @@ void show_small_number(s16 number, bool percent); // -9 .. 99
 int task_lcd(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#elif DEVICE_TYPE == DEVICE_MHO_C401N
+#elif BOARD_TYPE == BOARD_MHO_C401N
 
 #define SHOW_OTA_SCREEN()
 #define SET_LCD_UPDATE() { lcd_flg.update = 1; lcd_flg.update_next_measure = 0; }
@@ -131,14 +131,14 @@ void show_connected_symbol(bool state);
 int task_lcd(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#elif DEVICE_TYPE == DEVICE_CGG1
+#elif BOARD_TYPE == BOARD_CGG1
 
 #define SHOW_OTA_SCREEN()
 #define SET_LCD_UPDATE() { lcd_flg.update = 1; lcd_flg.update_next_measure = 0; }
 #define SHOW_CONNECTED_SYMBOL(a) { lcd_flg.update = 1; lcd_flg.update_next_measure = 0; }
 #define POWERUP_SCREEN	0
 #define SHOW_REBOOT_SCREEN()
-#if DEVICE_CGG1_ver == 2022
+#if BOARD_CGG1_ver == 2022
 #define LCD_BUF_SIZE	16
 #else
 #define LCD_BUF_SIZE	18
@@ -150,7 +150,7 @@ int task_lcd(void);
 void show_batt_cgg1(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#elif DEVICE_TYPE == DEVICE_LYWSD03MMC
+#elif BOARD_TYPE == BOARD_LYWSD03MMC
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -164,7 +164,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif DEVICE_TYPE == DEVICE_CGDK2
+#elif BOARD_TYPE == BOARD_CGDK2
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -179,7 +179,7 @@ void show_batt_cgdk2(void);
 void show_small_number_x10(s16 number, bool percent); // -9 .. 99
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#elif DEVICE_TYPE == DEVICE_MHO_C122
+#elif BOARD_TYPE == BOARD_MHO_C122
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -193,7 +193,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_TH03_ZBPS
+#elif BOARD_TYPE == BOARD_ZTH03 || BOARD_TYPE == BOARD_TH03_ZBPS
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -207,7 +207,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE+1];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif DEVICE_TYPE == DEVICE_LKTMZL02
+#elif BOARD_TYPE == BOARD_LKTMZL02
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -221,7 +221,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif DEVICE_TYPE == DEVICE_ZTH05Z
+#elif BOARD_TYPE == BOARD_ZTH05Z
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -235,7 +235,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif (DEVICE_TYPE == DEVICE_ZYZTH01)
+#elif (BOARD_TYPE == BOARD_ZYZTH01)
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -249,7 +249,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE+1];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif DEVICE_TYPE == DEVICE_MJWSD06MMC
+#elif BOARD_TYPE == BOARD_MJWSD06MMC
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -263,7 +263,7 @@ void show_reboot_screen(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE+1];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 
 #define SHOW_OTA_SCREEN()
 #define SET_LCD_UPDATE() { lcd_flg.update = 1; lcd_flg.update_next_measure = 0; }
@@ -278,7 +278,7 @@ int task_lcd(void);
 void show_batt_lyws02(void);
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#elif (DEVICE_TYPE == DEVICE_TS0201_WING)
+#elif (BOARD_TYPE == BOARD_TS0201_WING)
 
 void show_ota_screen(void);
 #define SHOW_OTA_SCREEN() show_ota_screen()
@@ -293,10 +293,10 @@ extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE+1];
 void show_small_number(s16 number, bool percent); // -9 .. 99
 
 #else
-#error "Set DEVICE_TYPE!"
+#error "Set BOARD_TYPE!"
 #endif
 
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 
 #define POWERUP_SCREEN	1
 
@@ -321,7 +321,7 @@ extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 #define SHOW_REBOOT_SCREEN();
 #define SHOW_OTA_SCREEN()
 
-#elif (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 
 enum {
 	SCR_TYPE_TIME = 0,	//0 Time (default)
@@ -332,7 +332,7 @@ enum {
 	SCR_TYPE_EXT		//5 External number & symbols
 } SCR_TYPE_ENUM;
 
-#if (DEVICE_TYPE != DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE != BOARD_MJWSD07MMC)
 
 #define LCD_SYM_SMILEY_NONE  0 	// "(^-^)" happy
 #define LCD_SYM_SMILEY_HAPPY 5 	// "(^-^)" happy
@@ -364,7 +364,7 @@ void show_smiley(u8 state);
  * 0x10 = ":" */
 void show_symbol_s1(u8 symbol);
 
-#endif // (DEVICE_TYPE != DEVICE_MJWSD07MMC)
+#endif // (BOARD_TYPE != BOARD_MJWSD07MMC)
 
 void show_reboot_screen(void);
 #define POWERUP_SCREEN	1
@@ -386,15 +386,15 @@ void show_battery_symbol(bool state);
 void show_ble_symbol(bool state);
 void show_low_bat(void);
 
-#if (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD07MMC)
 	#define LCD_BUF_SIZE	22
 #else
 	#define LCD_BUF_SIZE	18
 #endif
 extern u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
 
-#else // (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
-#error "DEVICE_TYPE = ?"
+#else // (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
+#error "BOARD_TYPE = ?"
 #endif
 
 #else

@@ -82,8 +82,8 @@ void tuya_zigbee_ota(void) {
 	}
 }
 
-// #if (DEVICE_TYPE == DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MHO_C401)
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
+// #if (BOARD_TYPE == BOARD_LYWSD03MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MHO_C401)
+#ifdef MI_HW_VER_FADDR
 
 /*
  * Read HW version
@@ -111,18 +111,18 @@ void tuya_zigbee_ota(void) {
  * 0007D010:  2D 54 4D 44 5A 2D 2D 2D FF FF FF FF FF FF FF FF  -TMDZ---  
  */
 
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC)
 static const u8 _mi_hw_vers[] = "F2.0-CFMK-LB-TMDZ---";
-#elif (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)
+#elif (BOARD_TYPE == BOARD_MJWSD05MMC_EN)
 static const u8 _mi_hw_vers[] = "F2.0-JY-LB-TMDZ-HW--";
-#elif (DEVICE_TYPE == DEVICE_LYWSD03MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD03MMC)
 static const u8 _mi_hw_vers[] = "F1.0-CFMK-LB-ZCXTJ--";
 static const u8 _mi_hw_vers2[] = "F2.0-3-FY-NF-S-G-JH-";
-#elif (DEVICE_TYPE == DEVICE_MHO_C401)
+#elif (BOARD_TYPE == BOARD_MHO_C401)
 static const u8 _mi_hw_vers[] = "G-19-000000000000000";
-#elif (DEVICE_TYPE == DEVICE_MJWSD06MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD06MMC)
 //static const u8 _mi_hw_vers[] = "F3.0-4-FY-LB-S-G-TM-";
-#elif (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD07MMC)
 static const u8 _mi_hw_vers[] = "F2.0-5-FY-YF-S-G-TM-";
 #else
 #error "Define MI_HW_VER_FADDR & _mi_hw_vers!"
@@ -133,14 +133,14 @@ u32 get_mi_hw_version(void) {
 	flash_read_page(MI_HW_SAVE_FADDR, sizeof(hw[0]), (unsigned char *) &hw);
 	if(hw[0] == 0xffffffff) {
 		flash_read_page(MI_HW_VER_FADDR, sizeof(hw), (unsigned char *) &hw);
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD06MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD06MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		if ((hw[0] & 0xf0fff0ff) != 0x302E3056)
-#elif (DEVICE_TYPE == DEVICE_LYWSD03MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD03MMC)
 		if ((hw[0] & 0xf0fff0ff) != 0x302E3042)
-#elif (DEVICE_TYPE == DEVICE_MHO_C401)
+#elif (BOARD_TYPE == BOARD_MHO_C401)
 		if ((hw[0] & 0xf0f0ffff) != 0x30305F56)
 #else
-#error "DEVICE_TYPE = ?"
+#error "BOARD_TYPE = ?"
 #endif
 			return 0;
 		flash_write(MI_HW_SAVE_FADDR, sizeof(hw), (unsigned char *) &hw);
@@ -154,7 +154,7 @@ void set_SerialStr(void) {
 	u32 hw[6];
 	flash_read_page(MI_HW_SAVE_FADDR, sizeof(hw), (unsigned char *) &hw);
 	if(hw[0] == 0xffffffff) {
-#if (DEVICE_TYPE == DEVICE_LYWSD03MMC)
+#if (BOARD_TYPE == BOARD_LYWSD03MMC)
 		if(lcd_i2c_addr == N16_I2C_ADDR) {
 			memcpy(my_SerialStr, _mi_hw_vers2, sizeof(my_SerialStr));
 		} else
@@ -162,17 +162,17 @@ void set_SerialStr(void) {
 		{
 			memcpy(my_SerialStr, _mi_hw_vers, sizeof(my_SerialStr));
 		}
-#if (DEVICE_TYPE == DEVICE_MHO_C401)
+#if (BOARD_TYPE == BOARD_MHO_C401)
 		hw[0] = 0x34315F56; // "V_14" -  56 5F 31 34
-#elif (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)
+#elif (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN)
 		hw[0] = 0x332E3256; // "V2.3" -  56 32 2E 33
-#elif (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD07MMC)
 		hw[0] = 0x352E3156; // "V1.5" -  56 31 2E 35
 #endif
 	} else {
 		memcpy(my_SerialStr, &hw[1], sizeof(my_SerialStr));
 	}
-#if (DEVICE_TYPE == DEVICE_MHO_C401) || (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MHO_C401) || (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 	memcpy(my_HardStr, &hw[0], sizeof(my_HardStr));
 #endif
 }

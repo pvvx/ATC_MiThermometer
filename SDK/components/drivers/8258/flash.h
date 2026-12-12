@@ -109,14 +109,12 @@ void flash_unlock(void);
 void flash_read_id(unsigned char *buf);
 
 #if USE_FLASH_SERIAL_UID
-
 /**
  * @brief	  Read UID.
  * @param[in] buf   - store UID of flash
  * @return    none.
  */
 void flash_read_uid(unsigned char *buf);
-
 #endif
 
 /* according to your appliaction */

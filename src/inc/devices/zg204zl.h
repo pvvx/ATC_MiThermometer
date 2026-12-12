@@ -1,0 +1,98 @@
+#ifndef _DEVICE_ZG204ZL
+#define _DEVICE_ZG204ZL
+
+// TLSR8253F512AT32 512K Flash
+/* https://pvvx.github.io/ZG-204ZL-3.0/
+
+TLSR8253
+
+GPIO_PA1 - KEY
+GPIO_PA7 - SWS, (debug TX)
+GPIO_PB1 - TX
+GPIO_PB7 - RX
+GPIO_PC4 - illuminance Sensor
+GPIO_PD3 - illuminance Sensor Power
+GPIO_PD4 - PIR
+GPIO_PD7 - LED to +Vbat
+*/
+
+#define DEV_SERVICES ( SERVICE_OTA \
+		| SERVICE_OTA_EXT \
+		| SERVICE_PINCODE \
+		| SERVICE_BINDKEY \
+		| SERVICE_HISTORY \
+		| SERVICE_LE_LR \
+		| SERVICE_KEY \
+		| SERVICE_TIME_ADJUST \
+		| SERVICE_LED \
+		| SERVICE_ILLUMI \
+		| SERVICE_RDS \
+)
+
+#define USE_EPD				0 // min update time ms
+
+#define SHL_ADC_VBAT		B0P  // "B0P" in adc.h
+#define GPIO_VBAT			GPIO_PB0 // missing pin on case TLSR8253F512ET32
+#define PB0_INPUT_ENABLE	1
+#define PB0_DATA_OUT		1
+#define PB0_OUTPUT_ENABLE	1
+#define PB0_FUNC			AS_GPIO
+
+#define USE_NI_ZN_BATTERY	0	// test low bat 2 x 1.3V
+#define SHL_ADC_VBAT2		B7P // GPIO_PB7
+
+#define GPIO_KEY2			GPIO_PA1
+#define PA1_INPUT_ENABLE	1
+#define PA1_DATA_OUT		0
+#define PA1_OUTPUT_ENABLE	0
+#define PA1_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PA1	PM_PIN_PULLUP_10K
+
+#define GPIO_LED			GPIO_PD7
+#define LED_ON				0
+#define PD7_INPUT_ENABLE	1
+#define PD7_DATA_OUT		1
+#define PD7_OUTPUT_ENABLE	0
+#define PD7_FUNC			AS_GPIO
+//#define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_1M
+
+#define GPIO_TRG			GPIO_PB1
+#define PB1_INPUT_ENABLE	1
+#define PB1_DATA_OUT		0
+#define PB1_OUTPUT_ENABLE	0
+#define PB1_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB1	PM_PIN_PULLDOWN_100K
+
+#define USE_SENSOR_XBR818	1
+
+#define GPIO_RDS1			GPIO_PD4
+#define PD4_INPUT_ENABLE	1
+#define PD4_DATA_OUT		0
+#define PD4_OUTPUT_ENABLE	0
+#define PD4_FUNC			AS_GPIO
+
+#define SHL_ADC_ILLUMI		B5P // GPIO_PB5
+#define GPIO_ILLUMI			GPIO_PB5
+//#define PULL_WAKEUP_SRC_PB5 PM_PIN_PULLUP_10K
+
+// illuminance sensor
+#define USE_SENSOR_LX		1 // =1 - ADC = Ur, =2 - ADC = Us
+#define GPIO_ADC_PULL		PM_PIN_PULLUP_10K
+
+#define DEF_MIN_LEVEL_ZLX		13000 // ILLUMINANCE_LEVEL_SENSING ~20 lx
+
+#define GPIO_ADC_ILLUMI		GPIO_PC4
+#define SHL_ADC_ILLUMI		C4P // see in adc.h ADC_InputPchTypeDef
+#define PC4_FUNC			AS_GPIO
+#define PC4_OUTPUT_ENABLE	0
+#define PC4_INPUT_ENABLE	1
+//#define PULL_WAKEUP_SRC_PC4	PM_PIN_PULLDOWN_100K
+
+#define GPIO_ILLUMI_ON		GPIO_PD3
+#define ILLUMI_POEWR_ON		1
+#define PD3_DATA_OUT		(!ILLUMI_POEWR_ON)
+#define PD3_OUTPUT_ENABLE	0
+#define PD3_INPUT_ENABLE	1
+#define PD3_FUNC			AS_GPIO
+
+#endif // _DEVICE_ZG204ZL

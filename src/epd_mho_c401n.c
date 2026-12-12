@@ -4,7 +4,7 @@
  */
 #include "tl_common.h"
 #include "app_config.h"
-#if DEVICE_TYPE == DEVICE_MHO_C401N
+#if BOARD_TYPE == BOARD_MHO_C401N
 
 #include "app.h"
 #include "ble.h"
@@ -415,4 +415,4 @@ void show_clock(void) {
 }
 #endif // USE_DISPLAY_CLOCK
 
-#endif // DEVICE_TYPE == DEVICE_MHO_C401N
+#endif // BOARD_TYPE == BOARD_MHO_C401N

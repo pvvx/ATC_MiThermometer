@@ -71,7 +71,7 @@ enum {
 
 RAM blk_mi_keys_t keybuf;
 
-#if ((DEVICE_TYPE == DEVICE_MHO_C401) || (DEVICE_TYPE == DEVICE_MHO_C401N))
+#if ((BOARD_TYPE == BOARD_MHO_C401) || (BOARD_TYPE == BOARD_MHO_C401N))
 u32 find_mi_keys(u16 chk_id, u8 cnt) {
 	u32 faddr = FLASH_MIKEYS_ADDR;
 	u32 faend = faddr + FLASH_SECTOR_SIZE;
@@ -97,7 +97,7 @@ u32 find_mi_keys(u16 chk_id, u8 cnt) {
 	} while (id != 0xffff || len != 0xff || faddr < faend);
 	return 0;
 }
-#else // DEVICE_LYWSD03MMC & DEVICE_CGG1 & DEVICE_CGDK2 & DEVICE_MJWSD05MMC
+#else // BOARD_LYWSD03MMC & BOARD_CGG1 & BOARD_CGDK2 & BOARD_MJWSD05MMC
 /* if return != 0 -> keybuf = keys */
 u32 find_mi_keys(u16 chk_id, u8 cnt) {
 	u32 faddr = FLASH_MIKEYS_ADDR;
@@ -237,23 +237,23 @@ u8 get_mi_keys(u8 chk_stage) {
 		chk_stage = MI_KEY_STAGE_END;
 		break;
 	default: // Start get all mi keys // MI_KEY_STAGE_MAC
-#if (DEVICE_TYPE == DEVICE_CGG1)
-#if (DEVICE_CGG1_ver == 2022)
+#if (BOARD_TYPE == BOARD_CGG1)
+#if (BOARD_CGG1_ver == 2022)
 		_flash_read(FLASH_MIMAC_ADDR + 1, 6, &keybuf.data[8]); // MAC[6] + mac_random[2]
 #else
 		_flash_read(FLASH_MIMAC_ADDR, 8, &keybuf.data[8]); // MAC[6] + mac_random[2]
-#endif // (DEVICE_CGG1_ver == 2022)
+#endif // (BOARD_CGG1_ver == 2022)
 		SwapMacAddress(keybuf.data, &keybuf.data[8]);
 		keybuf.data[6] = keybuf.data[8+6];
 		keybuf.data[7] = keybuf.data[8+7];
-#elif (DEVICE_TYPE == DEVICE_CGDK2)
+#elif (BOARD_TYPE == BOARD_CGDK2)
 		_flash_read(FLASH_MIMAC_ADDR + 1, 6, &keybuf.data[8]); // MAC[6] + mac_random[2]
 		SwapMacAddress(keybuf.data, &keybuf.data[8]);
 		keybuf.data[6] = keybuf.data[8+6];
 		keybuf.data[7] = keybuf.data[8+7];
 #else
 		_flash_read(FLASH_MIMAC_ADDR, 8, keybuf.data); // MAC[6] + mac_random[2]
-#endif // DEVICE_TYPE
+#endif // BOARD_TYPE
 		keybuf.klen = 8;
 		keybuf.id = CMD_ID_DEV_MAC;
 		chk_stage = MI_KEY_STAGE_DNAME;
@@ -289,10 +289,10 @@ void cmd_parser(void * p) {
 			pdev_id_t p = (pdev_id_t) send_buf;
 			// p->pid = CMD_ID_DEV_ID;
 			// p->revision = 0;
-#if (DEVICE_TYPE == DEVICE_LYWSD03MMC)
+#if (BOARD_TYPE == BOARD_LYWSD03MMC)
 			p->hw_version = cfg.hw_ver;
 #else
-			p->hw_version = DEVICE_TYPE;
+			p->hw_version = BOARD_TYPE;
 #endif
 			p->sw_version = VERSION;
 #if (DEV_SERVICES & (SERVICE_THS | SERVICE_IUS | SERVICE_PLM))
@@ -346,7 +346,7 @@ void cmd_parser(void * p) {
 					lcd_flg.chow_ext_ut = 0xffffffff;
 				else
 					lcd_flg.chow_ext_ut = wrk.utc_time_sec + ext.vtime_sec;
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 				SET_LCD_UPDATE();
 #else
 				lcd_flg.update_next_measure = 0;
@@ -363,7 +363,7 @@ void cmd_parser(void * p) {
 				if (len > sizeof(cfg)) len = sizeof(cfg);
 				memcpy(&cfg, &req->dat[1], len);
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 				SET_LCD_UPDATE();
 #else
 				lcd_flg.update_next_measure = 0;
@@ -655,7 +655,7 @@ void cmd_parser(void * p) {
 			send_buf[1] = 0;
 #endif
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if ((DEVICE_TYPE == DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MHO_C122) || (DEVICE_TYPE == DEVICE_LKTMZL02) || (DEVICE_TYPE == DEVICE_ZTH05Z) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_ZYZTH01) || (DEVICE_TYPE == DEVICE_MJWSD06MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC))
+#if ((BOARD_TYPE == BOARD_LYWSD03MMC) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MHO_C122) || (BOARD_TYPE == BOARD_LKTMZL02) || (BOARD_TYPE == BOARD_ZTH05Z) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_ZYZTH01) || (BOARD_TYPE == BOARD_MJWSD06MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC))
 			send_buf[2] = lcd_i2c_addr;
 #else
 			send_buf[2] = 1;	// SPI
@@ -663,7 +663,7 @@ void cmd_parser(void * p) {
 #else
 			send_buf[2] = 0;	// none
 #endif
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 			send_buf[3] = rtc_i2c_addr;
 			olen = 3 + 1;
 #else

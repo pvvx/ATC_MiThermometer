@@ -48,9 +48,10 @@ extern u16 RxTxValueInCCC;
 extern u8 send_buf[SEND_BUFFER_SIZE];
 extern u8 my_RxTx_Data[sizeof(cfg) + 2];
 
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
-// #if (DEVICE_TYPE == DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MHO_C401) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)
+#if defined(MI_HW_VER_FADDR) || (BOARD_TYPE == BOARD_LYWSD03MMC)
 extern u8 my_HardStr[4];
+#endif
+#if !defined(SERIAL_STR) || defined(MI_HW_VER_FADDR) || USE_FLASH_SERIAL_UID
 extern u8 my_SerialStr[20];
 #endif
 
@@ -96,7 +97,7 @@ typedef enum
 	GenericAttribute_ServiceChanged_DP_H,   //UUID:	2A05,	VALUE: service change
 	GenericAttribute_ServiceChanged_CCB_H,	//UUID: 2902,	VALUE: serviceChangeCCC
 
-#if USE_DEVICE_INFO_CHR_UUID
+#if USE_BLE_INFO_CHR_UUID
 	//// device information ////
 	/**********************************************************************************************/
 	DeviceInformation_PS_H,					//UUID: 2800, 	VALUE: uuid 180A

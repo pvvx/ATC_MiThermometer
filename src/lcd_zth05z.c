@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if DEVICE_TYPE == DEVICE_ZTH05Z
+#if BOARD_TYPE == BOARD_ZTH05Z
 #include "drivers.h"
 #include "drivers/8258/gpio_8258.h"
 #include "app.h"
@@ -283,4 +283,4 @@ void show_clock(void) {
 }
 #endif // USE_DISPLAY_CLOCK
 
-#endif // DEVICE_TYPE == DEVICE_ZTH05Z
+#endif // BOARD_TYPE == BOARD_ZTH05Z

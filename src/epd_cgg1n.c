@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver == 2022))
+#if ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver == 2022))
 
 #include "app.h"
 //#include "epd.h"
@@ -434,4 +434,4 @@ int task_lcd(void) {
 	return stage_lcd;
 }
 
-#endif // ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver == 2022))
+#endif // ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver == 2022))

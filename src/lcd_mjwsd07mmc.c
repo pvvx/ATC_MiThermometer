@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if DEVICE_TYPE == DEVICE_MJWSD07MMC
+#if BOARD_TYPE == BOARD_MJWSD07MMC
 #include "drivers.h"
 #include "drivers/8258/gpio_8258.h"
 #include "app.h"
@@ -881,4 +881,4 @@ void lcd(void) {
 	}
 }
 
-#endif // DEVICE_TYPE == DEVICE_MJWSD07MMC
+#endif // BOARD_TYPE == BOARD_MJWSD07MMC

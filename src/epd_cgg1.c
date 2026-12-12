@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver != 2022))
+#if ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver != 2022))
 /* Based on source: https://github.com/znanev/ATC_MiThermometer */
 #include "app.h"
 #include "epd.h"
@@ -483,4 +483,4 @@ _attribute_ram_code_ void show_clock(void) {
 }
 #endif // USE_CLOCK
 
-#endif // DEVICE_TYPE == DEVICE_MHO_C401
+#endif // BOARD_TYPE == BOARD_MHO_C401

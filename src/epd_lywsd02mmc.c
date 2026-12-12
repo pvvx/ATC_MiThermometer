@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if (BOARD_TYPE == BOARD_LYWSD02MMC)
 
 #include "app.h"
 #include "rtc.h"

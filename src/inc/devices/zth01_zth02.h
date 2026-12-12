@@ -1,0 +1,133 @@
+#ifndef _DEVICE_ZTH01_2
+#define _DEVICE_ZTH01_2
+
+// GPIO_PB1 - TX
+// GPIO_PB4 - KEY
+// GPIO_PB5 - LED
+// GPIO_PB7 - RX
+// GPIO_PC2 - SDA
+// GPIO_PC3 - SCL
+// GPIO_PD2 - * MY18B20 1
+// GPIO_PD4 - * MY18B20 2
+
+#ifndef USE_SENSOR_MY18B20
+#define USE_SENSOR_MY18B20	0
+#endif
+
+#if USE_SENSOR_MY18B20
+#define DEV_SERVICES ( SERVICE_OTA\
+		| SERVICE_OTA_EXT \
+		| SERVICE_PINCODE \
+		| SERVICE_BINDKEY \
+		| SERVICE_HISTORY \
+		| SERVICE_LE_LR \
+		| SERVICE_THS \
+		| SERVICE_RDS \
+		| SERVICE_KEY \
+		| SERVICE_TIME_ADJUST \
+		| SERVICE_TH_TRG \
+		| SERVICE_LED \
+		| SERVICE_18B20 \
+)
+#else
+#define DEV_SERVICES ( SERVICE_OTA\
+		| SERVICE_OTA_EXT \
+		| SERVICE_PINCODE \
+		| SERVICE_BINDKEY \
+		| SERVICE_HISTORY \
+		| SERVICE_LE_LR \
+		| SERVICE_THS \
+		| SERVICE_RDS \
+		| SERVICE_KEY \
+		| SERVICE_TIME_ADJUST \
+		| SERVICE_TH_TRG \
+		| SERVICE_LED \
+)
+#endif
+
+#if BOARD_TYPE == BOARD_ZTH02
+#define MODEL_STR  		"ZTH02" // ndef -> "DIY"
+#else
+#define MODEL_STR  		"ZTH01" // ndef -> "DIY"
+#endif
+
+#define MANUFACT_STR	"DIY.home" // ndef -> "DIY"
+//#define SOFTWARE_STR	"?" // ndef -> 'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)
+//#define FIRMWARE_STR	"?" // ndef -> "github.com/pvvx"
+//#define HARDWARE_STR	"?" // ndef -> 'V','0'+(BOARD_TYPE / 10),'.','0'+(BOARD_TYPE % 10)
+//#define SERIAL_STR	"?" // ndef -> Set my_SerialStr "$SOC_ID_Rev-$FLASH_JEDEC-$FLASH_UID"
+
+#define USE_EPD				0 // min update time ms
+
+#define USE_SENSOR_CHT8305		1
+#define USE_SENSOR_CHT8215		1
+#define USE_SENSOR_AHT20_30		1
+#define USE_SENSOR_SHT4X		1
+#define USE_SENSOR_SHTC3		1
+#define USE_SENSOR_SHT30		1
+
+#define SHL_ADC_VBAT		B0P  // "B0P" in adc.h
+#define GPIO_VBAT			GPIO_PB0 // missing pin on case TLSR8251F512ET24
+#define PB0_INPUT_ENABLE	1
+#define PB0_DATA_OUT		1
+#define PB0_OUTPUT_ENABLE	1
+#define PB0_FUNC			AS_GPIO
+
+#define I2C_MAX_SPEED 		200000 // 700 kHz
+#define I2C_SCL 			GPIO_PC3
+#define I2C_SDA 			GPIO_PC2
+#define I2C_GROUP 			I2C_GPIO_GROUP_C2C3
+#define PULL_WAKEUP_SRC_PC2	PM_PIN_PULLUP_10K
+#define PULL_WAKEUP_SRC_PC3	PM_PIN_PULLUP_10K
+#define PC2_INPUT_ENABLE	1
+#define PC3_INPUT_ENABLE	1
+
+#define GPIO_KEY2			GPIO_PB4
+#define PB4_INPUT_ENABLE	1
+#define PB4_DATA_OUT		0
+#define PB4_OUTPUT_ENABLE	0
+#define PB4_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB4	PM_PIN_PULLUP_1M
+
+#define GPIO_LED			GPIO_PB5
+#define PB5_INPUT_ENABLE	1
+#define PB5_DATA_OUT		1
+#define PB5_OUTPUT_ENABLE	0
+#define PB5_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB5	PM_PIN_PULLDOWN_100K
+
+#define GPIO_TRG			GPIO_PB1	// mark "TX"
+#define PB1_INPUT_ENABLE	1
+#define PB1_DATA_OUT		0
+#define PB1_OUTPUT_ENABLE	0
+#define PB1_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB1	PM_PIN_PULLDOWN_100K
+
+#define RDS1_PULLUP			PM_PIN_PULLUP_1M
+#define GPIO_RDS1 			GPIO_PB7	// mark "RX",  Reed Switch
+#define PB7_INPUT_ENABLE	1
+#define PB7_DATA_OUT		0
+#define PB7_OUTPUT_ENABLE	0
+#define PB7_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PB7 RDS1_PULLUP
+
+#if USE_SENSOR_MY18B20
+
+#define GPIO_ONEWIRE1		GPIO_PD2
+#define PD2_INPUT_ENABLE	1
+#define PD2_DATA_OUT		0
+#define PD2_OUTPUT_ENABLE	0
+#define PD2_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PDD2	PM_PIN_PULLDOWN_100K
+
+#if USE_SENSOR_MY18B20 == 2
+#define GPIO_ONEWIRE2		GPIO_PD4
+#define PD4_INPUT_ENABLE	1
+#define PD4_DATA_OUT		0
+#define PD4_OUTPUT_ENABLE	0
+#define PD4_FUNC			AS_GPIO
+#define PULL_WAKEUP_SRC_PD4	PM_PIN_PULLDOWN_100K
+#endif
+#endif
+
+#endif // _DEVICE_ZTH01_2

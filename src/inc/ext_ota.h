@@ -14,7 +14,7 @@
 
 void tuya_zigbee_ota(void);
 
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
+#ifdef MI_HW_VER_FADDR
 u32 get_mi_hw_version(void);
 void set_SerialStr(void);
 #endif

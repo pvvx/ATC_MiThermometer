@@ -50,7 +50,7 @@ void flash_erase_mac_sector(u32 faddr) {
 
 __attribute__((optimize("-Os")))
 void blc_newMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
-#if ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver == 2022))
+#if ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver == 2022))
 	u8 mac_flash[16];
 	flash_erase_sector(flash_addr);
 	mac_flash[0] = 0x5A;
@@ -61,29 +61,29 @@ void blc_newMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
 	mac_flash[15] = 0x01;
 	flash_write_page(flash_addr, sizeof(mac_flash), mac_flash);
 #else
-#if DEVICE_TYPE == DEVICE_CGDK2
+#if BOARD_TYPE == BOARD_CGDK2
 	u8 mac_flash[13];
 	flash_erase_mac_sector(flash_addr);
 	SwapMacAddress(&mac_flash[1], mac_pub);
 	SwapMacAddress(&mac_flash[7], mac_pub);
-#else // DEVICE_TYPE != DEVICE_CGDK2
+#else // BOARD_TYPE != BOARD_CGDK2
 	u8 mac_flash[8];
 	flash_erase_mac_sector(flash_addr);
-#if DEVICE_TYPE == DEVICE_CGG1
+#if BOARD_TYPE == BOARD_CGG1
 	SwapMacAddress(mac_flash, mac_pub);
-#else // DEVICE_TYPE != DEVICE_CGG1
+#else // BOARD_TYPE != BOARD_CGG1
 	memcpy(&mac_flash, mac_pub, 6);
-#endif // DEVICE_TYPE == DEVICE_CGG1
+#endif // BOARD_TYPE == BOARD_CGG1
 	mac_flash[6] = mac_rand[3];
 	mac_flash[7] = mac_rand[4];
-#endif	// DEVICE_TYPE == DEVICE_CGDK2
+#endif	// BOARD_TYPE == BOARD_CGDK2
 	flash_write_page(flash_addr, sizeof(mac_flash), mac_flash);
 #endif
 }
 
 __attribute__((optimize("-Os")))
 void blc_initMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
-#if ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver == 2022))
+#if ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver == 2022))
 	u8 mac_read[16];
 	flash_read_page(flash_addr, sizeof(mac_read), mac_read);
 	if (mac_read[0] != 0x5A) {
@@ -103,7 +103,7 @@ void blc_initMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
 	// copy random address
 	memcpy(mac_rand, mac_pub, 6);
 #else
-#if DEVICE_TYPE == DEVICE_CGDK2
+#if BOARD_TYPE == BOARD_CGDK2
 	u8 mac_read[14];
 #else
 	u8 mac_read[8];
@@ -113,7 +113,7 @@ void blc_initMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
 
 	if (p[0] == 0xffffffff && p[1] == 0xffffffff) {
 		// no public address on flash
-#if DEVICE_TYPE == DEVICE_CGG1
+#if BOARD_TYPE == BOARD_CGG1
 		mac_read[0] = 0x58; // company id: 0x582D34
 		mac_read[1] = 0x2D;
 		mac_read[2] = 0x34;
@@ -129,7 +129,7 @@ void blc_initMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
 	mac_rand[3] = mac_read[6];
 	mac_rand[4] = mac_read[7];
 	mac_rand[5] = 0xC0; 			//for random static
-#elif DEVICE_TYPE == DEVICE_CGDK2
+#elif BOARD_TYPE == BOARD_CGDK2
 		mac_read[0] = 0x5a; // ID
 		mac_read[1] = 0x58; // company id: 0x582D34
 		mac_read[2] = 0x2D;
@@ -164,6 +164,6 @@ void blc_initMacAddress(int flash_addr, u8 *mac_pub, u8 *mac_rand) {
 	mac_rand[4] = mac_read[7];
 	mac_rand[5] = 0xC0; 			//for random static
 #endif
-#endif // ((DEVICE_TYPE == DEVICE_CGG1) && (DEVICE_CGG1_ver == 2022))
+#endif // ((BOARD_TYPE == BOARD_CGG1) && (BOARD_CGG1_ver == 2022))
 }
 

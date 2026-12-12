@@ -94,7 +94,7 @@ static int start_measure_shtc3(void) {
 	int ret = 1; // error
 	send_i2c_word(sensor_cfg.i2c_addr, SHTC3_WAKEUP); // Wake-up command of the sensor
 	sleep_us(SHTC3_WAKEUP_us - 5);	// 240 us
-#if (DEVICE_TYPE == DEVICE_CGDK2)
+#if (BOARD_TYPE == BOARD_CGDK2)
 	if(sensor_cfg.id == 0xBDC3) {
 		ret = send_i2c_word(0, SHTC3_MEASURE_CS);
 	} else {
@@ -219,18 +219,18 @@ static int read_sensor_sht30_shtc3_sht4x(void) {
 	u8 r = reg_i2c_speed;
 	reg_i2c_speed = (u8)(CLOCK_SYS_CLOCK_HZ/(4*I2C_MAX_SPEED)); // 700 kHz
 #endif
-#if (DEVICE_TYPE == DEVICE_CGDK2) // SHTC3
+#if (BOARD_TYPE == BOARD_CGDK2) // SHTC3
 	if(sensor_cfg.id == 0xBDC3)
 		reg_i2c_id = FLD_I2C_WRITE_READ_BIT;
 	else
 		reg_i2c_id = sensor_cfg.i2c_addr | FLD_I2C_WRITE_READ_BIT;
 #else
 	reg_i2c_id = sensor_cfg.i2c_addr | FLD_I2C_WRITE_READ_BIT;
-#endif // DEVICE_CGDK2
+#endif // BOARD_CGDK2
 #endif // I2C_GROUP
 	do {
 #ifndef I2C_GROUP
-#if (DEVICE_TYPE == DEVICE_CGDK2) // SHTC3
+#if (BOARD_TYPE == BOARD_CGDK2) // SHTC3
 		if(sensor_cfg.id == 0xBDC3)
 			if(read_i2c_buf(0, buf, sizeof(buf)))
 				continue;
@@ -630,7 +630,7 @@ static int check_sensor(void) {
 			&& buf[2] == sensor_crc(buf[1] ^ sensor_crc(buf[0] ^ 0xff))) { // = 0x5b
 				sensor_cfg.id = (0x00C3<<16) | (buf[0] << 8) | buf[1]; // = 0x8708
 			} else {
-				// DEVICE_CGDK2 and bad sensor
+				// BOARD_CGDK2 and bad sensor
 				sensor_cfg.id = 0xBDC3;
 			}
 			cfg.flg.lp_measures = 0;

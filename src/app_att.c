@@ -37,7 +37,7 @@ static const u16 my_appearance = 768; // value="Generic Thermometer"
 static const u16 my_gattServiceUUID = SERVICE_UUID_GENERIC_ATTRIBUTE; // 1801
 
 
-#if USE_DEVICE_INFO_CHR_UUID
+#if USE_BLE_INFO_CHR_UUID
 
 //#define CHARACTERISTIC_UUID_SYSTEM_ID			0x2A23 // System ID
 #define CHARACTERISTIC_UUID_MODEL_NUMBER		0x2A24 // Model Number String: LYWSD03MMC
@@ -85,314 +85,49 @@ static const u8 my_ManCharVal[5] = {
 	U16_LO(DeviceInformation_ManName_DP_H), U16_HI(DeviceInformation_ManName_DP_H),
 	U16_LO(CHARACTERISTIC_UUID_MANUFACTURER_NAME), U16_HI(CHARACTERISTIC_UUID_MANUFACTURER_NAME)
 };
+
+#ifndef MODEL_STR
+static const u8 my_ModelStr[] = {"DIY"};
+#else
+static const u8 my_ModelStr[] = {MODEL_STR};
+#endif
+
+#ifndef FIRMWARE_STR
 static const u8 my_FirmStr[] = {"github.com/pvvx"};
-#if USE_FLASH_SERIAL_UID
+#else
+static const u8 my_FirmStr[] = {FIRMWARE_STR};
+#endif
+
+#ifndef HARDWARE_STR
+#if defined(MI_HW_VER_FADDR) || (BOARD_TYPE == BOARD_LYWSD03MMC)
+RAM u8 my_HardStr[4];
+#else
+static const u8 my_HardStr[] = {'V','0'+(BOARD_TYPE / 10),'.','0'+(BOARD_TYPE % 10)};
+#endif
+#else
+static const u8 my_HardStr[] = {HARDWARE_STR}
+#endif // HARDWARE_STR
+#if !defined(SERIAL_STR) || defined(MI_HW_VER_FADDR) || USE_FLASH_SERIAL_UID
 RAM u8 my_SerialStr[20]; // "556202-C86013-123456"
-#endif
-
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)
-static const u8 my_ModelStr[] = {"MJWSD05MMC"};
-RAM u8 my_HardStr[4];// = {"V2.3"}
-RAM u8 my_SerialStr[20]; // = {"F2.0-CFMK-LB-TMDZ---"}
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0026"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_MHO_C401
-static const u8 my_ModelStr[] = {"MHO-C401"};
-RAM u8 my_HardStr[4]; // = {"2020"};
-RAM u8 my_SerialStr[20]; // "0000-0000-0000-00000"
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0110"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_MHO_C401N
-static const u8 my_ModelStr[] = {"MHO-C401N"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0008"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_HardStr[] = {"2022"};
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0110"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_LYWSD03MMC
-static const u8 my_ModelStr[] = {"LYWSD03MMC"};
-RAM u8 my_HardStr[4];// = {"B1.4"};
-RAM u8 my_SerialStr[20]; // = {"F1.0-CFMK-LB-ZCXTJ--"}; // B1.5 "F2.0-CFMK-LB-JHBD---", B1.9 "F1.0-CFMK-LB-FLD----"
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_CGG1
-static const u8 my_ModelStr[] = {"CGG1"};
-#if DEVICE_CGG1_ver == 2022
-static const u8 my_HardStr[] = {"2022"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0007"}; // "0000-0000-0000-00000"
-#endif
 #else
-static const u8 my_HardStr[] = {"0001"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0002"}; // "0000-0000-0000-00000"
-#endif
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Qingping Technology (Beijing) Co., Ltd."};
+static const u8 my_SerialStr[] = {SERIAL_STR};
+#endif // SERIAL_STR
 
-#elif DEVICE_TYPE == DEVICE_CGDK2
-static const u8 my_ModelStr[] = {"CGDK2"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0006"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_HardStr[] = {"2.1.0"};
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)};
-static const u8 my_ManStr[] = {"Qingping Technology (Beijing) Co., Ltd."};
 
-#elif DEVICE_TYPE == DEVICE_MHO_C122
-static const u8 my_ModelStr[] = {"MHO-C122"};
-static const u8 my_HardStr[] = {"V1.1-202106"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"2AWMOMHOC122"};
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)};
-static const u8 my_ManStr[] = {"MiaoMiaoCe Technology (Beijing) Co., Ltd."};
 
-#elif DEVICE_TYPE == DEVICE_TS0201
-static const u8 my_ModelStr[] = {"TS0201"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0001"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_TH03Z
-static const u8 my_ModelStr[] = {"TH03Z"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0002"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_TH03_ZBPS
-static const u8 my_ModelStr[] = {"TH03-ZBPS"};
-static const u8 my_HardStr[4] = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0008"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZTH01
-static const u8 my_ModelStr[] = {"ZTH01"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0003"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_ZTH02
-static const u8 my_ModelStr[] = {"ZTH02"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0004"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_TNK01
-static const u8 my_ModelStr[] = {"TNK01"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0005"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_TB03F
-static const u8 my_ModelStr[] = {"TB-03F"};
-static const u8 my_HardStr[4] = {"V1.0"};// = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0006"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"DIY.home"};
-
-#elif DEVICE_TYPE == DEVICE_PLM1
-static const u8 my_ModelStr[] = {"PLM-1"};
-static const u8 my_HardStr[4] = {"V1.3"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0007"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZTH03
-static const u8 my_ModelStr[] = {"TH03"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0008"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Sonoff"};
-
-#elif DEVICE_TYPE == DEVICE_LKTMZL02
-static const u8 my_ModelStr[] = {"LZ02"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0009"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZTH05Z
-static const u8 my_ModelStr[] = {"ZTH5"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0011"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZYZTH01
-
-static const u8 my_ModelStr[] = {"ZY01"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0012"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZYZTH02
-
-static const u8 my_ModelStr[] = {"ZY02"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0013"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZG_227Z
-
-static const u8 my_ModelStr[] = {"ZG-227Z"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0013"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZBEACON_TH01
-
-static const u8 my_ModelStr[] = {"ZBEACON-TH01"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0015"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_ZB_MC
-
-static const u8 my_ModelStr[] = {"ZBEACON-MC"};
-static const u8 my_HardStr[4] = {"V1.1"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0015"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_MJWSD06MMC
-
-static const u8 my_ModelStr[] = {"MJWSD06MMC"};
-static const u8 my_HardStr[4] = {"V1.3"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"F3.0-4-FY-LB-S-G-TM-"};
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_ZG303Z
-
-static const u8 my_ModelStr[] = {"ZG-303Z"};
-static const u8 my_HardStr[4] = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0014"};
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"HOBEIAN"};
-
-#elif DEVICE_TYPE == DEVICE_ZBEACON2TH01
-
-static const u8 my_ModelStr[] = {"ZBEACON2TH01"};
-static const u8 my_HardStr[4] = {"V2.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-002e"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Sonoff"};
-
-#elif DEVICE_TYPE == DEVICE_ZBEACON2TH01_SHTC3
-
-static const u8 my_ModelStr[] = {"ZBEACON2TH01-SHTC3"};
-static const u8 my_HardStr[4] = {"V2.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-002f"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)};
-static const u8 my_ManStr[] = {"Sonoff"};
-
-#elif DEVICE_TYPE == DEVICE_LYWSD02MMC
-
-static const u8 my_ModelStr[] = {"LYWSDO2MMC"};
-static const u8 my_HardStr[5] = {"F4_QT"};
-RAM u8 my_SerialStr[20]; // = {"F470003441FFFFFFFF"}
+#ifndef SOFTWARE_STR
 static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0026"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
-#elif DEVICE_TYPE == DEVICE_ZG204ZV
-
-static const u8 my_ModelStr[] = {"ZG204ZV"};
-static const u8 my_HardStr[5] = {"V0.1"};
-RAM u8 my_SerialStr[20]; // = {"F470003441FFFFFFFF"}
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0026"
-static const u8 my_ManStr[] = {"Tuya"};
-
-#elif DEVICE_TYPE == DEVICE_TS0201_WING
-
-static const u8 my_ModelStr[] = {"W201"};
-static const u8 my_HardStr[4] = {"V1.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-0012"}; // "0000-0000-0000-00000"
 #else
-RAM u8 my_SerialStr[20]; // = {"F470003441FFFFFFFF"}
+static const u8 my_SoftStr[] = {SOFTWARE_STR};
 #endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0109"
-static const u8 my_ManStr[] = {"Tuya"};
 
-#elif DEVICE_TYPE == DEVICE_ZBEACON2TH01_SHTC3
-
-static const u8 my_ModelStr[] = {"ZBEACON2TH01-SHTC3"};
-static const u8 my_HardStr[4] = {"V2.0"};
-#if !USE_FLASH_SERIAL_UID
-static const u8 my_SerialStr[] = {"0000-0000-0000-002f"}; // "0000-0000-0000-00000"
-#endif
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)};
-static const u8 my_ManStr[] = {"Sonoff"};
-
-#elif (DEVICE_TYPE == DEVICE_MJWSD07MMC)
-static const u8 my_ModelStr[] = {"MJWSD07MMC"};
-RAM u8 my_HardStr[4];// = {"V1.5"}
-RAM u8 my_SerialStr[20]; // = {"F2.0-5-FY-YF-5-G-TM-"}
-static const u8 my_SoftStr[] = {'V','0'+(VERSION>>4),'.','0'+(VERSION&0x0f)}; // "0026"
-static const u8 my_ManStr[] = {"miaomiaoce.com"};
-
+#ifndef MANUFACT_STR
+static const u8 my_ManStr[] = {MANUFACT_STR};
 #else
-#error "DEVICE_TYPE = ?"
+static const u8 my_ManStr[] = {"DIY"};
 #endif
-//------------------
-#endif // USE_DEVICE_INFO_CHR_UUID
+
+#endif // USE_BLE_INFO_CHR_UUID
 
 #ifdef CHG_CONN_PARAM
 RAM gap_periConnectParams_t my_periConnParameters = {DEF_CON_INERVAL, DEF_CON_INERVAL, 0, DEF_CON_INERVAL*250};
@@ -554,7 +289,7 @@ RAM attribute_t my_Attributes[] = {
 		{0,ATT_PERMISSIONS_READ,2,sizeof(my_serviceChangeCharVal),(u8*)(&my_characterUUID),(u8*)(my_serviceChangeCharVal), 0},
 		{0,ATT_PERMISSIONS_READ,2,sizeof(serviceChangeVal),(u8*)(&serviceChangeUUID),(u8*)(&serviceChangeVal), 0},
 		{0,ATT_PERMISSIONS_RDWR,2,sizeof(serviceChangeCCC),(u8*)(&clientCharacterCfgUUID),(u8*)(&serviceChangeCCC), 0},
-#if USE_DEVICE_INFO_CHR_UUID
+#if USE_BLE_INFO_CHR_UUID
 	// 000c - 0018 Device Information Service
 	{13,ATT_PERMISSIONS_READ,2,2,(u8*)(&my_primaryServiceUUID),(u8*)(&my_devServiceUUID), 0},
 

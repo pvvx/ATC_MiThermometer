@@ -718,11 +718,8 @@ int usb_suspend_check(void){
 #if(0)
 void usb_resume_host(void)
 {
-#if (MCU_CORE_TYPE == MCU_CORE_3520)
-#else
 	reg_wakeup_en = FLD_WAKEUP_SRC_USB_RESM;
 	reg_wakeup_en = 0;
-#endif
 	sleep_us(6000);
 }
 #endif

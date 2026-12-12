@@ -1,6 +1,6 @@
 #include "tl_common.h"
 #include "app_config.h"
-#if (DEV_SERVICES & SERVICE_SCREEN) && (DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_TH03_ZBPS)
+#if (DEV_SERVICES & SERVICE_SCREEN) && (BOARD_TYPE == BOARD_ZTH03 || BOARD_TYPE == BOARD_TH03_ZBPS)
 #include "drivers.h"
 #include "drivers/8258/gpio_8258.h"
 #include "app.h"
@@ -170,7 +170,7 @@ const u8 lcd_init_cmd[]	=	{
 		0x80, // load data pointer
 		0xf0, // blink control off,  0xf2 - blink
 		0xfc, // All pixel control (APCTL): Normal
-#if (DEVICE_TYPE == DEVICE_TH03_ZBPS) // VKL060
+#if (BOARD_TYPE == BOARD_TH03_ZBPS) // VKL060
 		0x0b,
 #else
 		0x60,
@@ -181,7 +181,7 @@ const u8 lcd_init_cmd[]	=	{
 
 void init_lcd(void){
 	lcd_i2c_addr = BL55028_I2C_ADDR << 1;
-#if (DEVICE_TYPE == DEVICE_TH03_ZBPS) // VKL060
+#if (BOARD_TYPE == BOARD_TH03_ZBPS) // VKL060
 	display_cmp_buff[0] = 0x0b;
 #endif
 	if(cfg.flg2.screen_off) {
@@ -362,4 +362,4 @@ void show_clock(void) {
 }
 #endif // USE_DISPLAY_CLOCK
 
-#endif // DEVICE_TYPE == DEVICE_TH03
+#endif // BOARD_TYPE == BOARD_TH03

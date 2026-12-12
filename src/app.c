@@ -87,14 +87,14 @@ const cfg_t def_cfg = {
 		.connect_latency = DEF_CONNECT_LATENCY, // (49+1)*1.25*16 = 1000 ms
 		.event_adv_cnt = 6,
 		.flg3.adv_interval_delay = 10,
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
 		.hw_ver = HW_VER_MJWSD05MMC,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_LYWSD03MMC
+#elif BOARD_TYPE == BOARD_LYWSD03MMC
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
@@ -103,7 +103,7 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_MHO_C401
+#elif BOARD_TYPE == BOARD_MHO_C401
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 8, // * advertising_interval = 20 sec
@@ -112,7 +112,7 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_MHO_C401N
+#elif BOARD_TYPE == BOARD_MHO_C401N
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 8, // * advertising_interval = 20 sec
@@ -121,8 +121,8 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_CGG1
-#if DEVICE_CGG1_ver == 2022
+#elif BOARD_TYPE == BOARD_CGG1
+#if BOARD_CGG1_ver == 2022
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
@@ -141,7 +141,7 @@ const cfg_t def_cfg = {
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
 #endif
-#elif DEVICE_TYPE == DEVICE_CGDK2
+#elif BOARD_TYPE == BOARD_CGDK2
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.flg.comfort_smiley = false,
@@ -151,7 +151,7 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif DEVICE_TYPE == DEVICE_MHO_C122
+#elif BOARD_TYPE == BOARD_MHO_C122
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
@@ -160,17 +160,17 @@ const cfg_t def_cfg = {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_TNK01)
+#elif (BOARD_TYPE == BOARD_TNK01)
 		.flg2.adv_flags = true,
 		.advertising_interval = 24, // multiply by 62.5 ms = 1.5 sec
 		.measure_interval = 2, // * advertising_interval = 3 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 200, // * measure_interval = 3 * 200 = 600 sec = 10 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_TB03F)
+#elif (BOARD_TYPE == BOARD_TB03F)
 		.flg2.adv_flags = true,
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if USE_SENSOR_INA3221
 		.advertising_interval = 69, // multiply by 62.5 ms = 4312.5 sec  (замер 12767.232 ms)
 		.measure_interval = 3, // * advertising_interval = 12.9375 sec
@@ -184,135 +184,135 @@ const cfg_t def_cfg = {
 		.averaging_measurements = 212, // * measure_interval = 8.5 * 212 = 1802 sec = 30 minutes
 #endif
 #endif
-#elif (DEVICE_TYPE == DEVICE_TS0201) || (DEVICE_TYPE == DEVICE_TH03Z) || (DEVICE_TYPE == DEVICE_ZTH01) || (DEVICE_TYPE == DEVICE_ZTH02)
+#elif (BOARD_TYPE == BOARD_TS0201) || (BOARD_TYPE == BOARD_TH03Z) || (BOARD_TYPE == BOARD_ZTH01) || (BOARD_TYPE == BOARD_ZTH02)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_PLM1)
+#elif (BOARD_TYPE == BOARD_PLM1)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_TH03_ZBPS)
+#elif (BOARD_TYPE == BOARD_ZTH03 || BOARD_TYPE == BOARD_TH03_ZBPS)
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
 
-#elif DEVICE_TYPE == DEVICE_LKTMZL02
+#elif BOARD_TYPE == BOARD_LKTMZL02
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
 
-#elif DEVICE_TYPE == DEVICE_ZTH05Z
+#elif BOARD_TYPE == BOARD_ZTH05Z
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
 
-#elif (DEVICE_TYPE == DEVICE_ZYZTH01)
+#elif (BOARD_TYPE == BOARD_ZYZTH01)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
 
-#elif (DEVICE_TYPE == DEVICE_ZYZTH02)
+#elif (BOARD_TYPE == BOARD_ZYZTH02)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
 
-#elif (DEVICE_TYPE == DEVICE_ZG_227Z)
+#elif (BOARD_TYPE == BOARD_ZG_227Z)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
 
-#elif (DEVICE_TYPE == DEVICE_ZBEACON_TH01) || (DEVICE_TYPE == DEVICE_ZBEACON2TH01) || (DEVICE_TYPE == DEVICE_ZB_MC) || (DEVICE_TYPE == DEVICE_ZBEACON2TH01_SHTC3)
+#elif (BOARD_TYPE == BOARD_ZBEACON_TH01) || (BOARD_TYPE == BOARD_ZBEACON2TH01) || (BOARD_TYPE == BOARD_ZB_MC) || (BOARD_TYPE == BOARD_ZBEACON2TH01_SHTC3)
 
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
 
-#elif DEVICE_TYPE == DEVICE_MJWSD06MMC
+#elif BOARD_TYPE == BOARD_MJWSD06MMC
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 90 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_ZG303Z)
+#elif (BOARD_TYPE == BOARD_ZG303Z)
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 180 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 		.flg2.adv_flags = true,
 		.advertising_interval = 60, // multiply by 62.5 ms = 3.750 sec
 		.measure_interval = 4, // * advertising_interval = 15 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 120, // * measure_interval = 15 * 120 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_ZG204ZV)
+#elif (BOARD_TYPE == BOARD_ZG204ZV)
 		.flg2.adv_flags = true,
 		.advertising_interval = 80, // multiply by 62.5 ms = 5 sec
 		.measure_interval = 4, // * advertising_interval = 20 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 90, // * measure_interval = 20 * 180 = 1800 sec = 30 minutes
 #endif
-#elif (DEVICE_TYPE == DEVICE_TS0201_WING)
+#elif (BOARD_TYPE == BOARD_TS0201_WING)
 		.flg2.adv_flags = true,
 		.advertising_interval = 40, // multiply by 62.5 ms = 2.5 sec
 		.measure_interval = 4, // * advertising_interval = 10 sec
 		.min_step_time_update_lcd = 49, //x0.05 sec,   2.45 sec
-		.hw_ver = DEVICE_TYPE,
+		.hw_ver = BOARD_TYPE,
 #if (DEV_SERVICES & SERVICE_HISTORY)
 		.averaging_measurements = 180, // * measure_interval = 10 * 180 = 1800 sec = 30 minutes
 #endif
 #else
-#error "DEVICE_TYPE = ?"
+#error "BOARD_TYPE = ?"
 #endif
 		};
 RAM cfg_t cfg;
@@ -320,10 +320,10 @@ RAM cfg_t cfg;
 #if (DEV_SERVICES & SERVICE_SCREEN)
 
 static const external_data_t def_ext = {
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		.number = 1234500,
 		.vtime_sec = 30, // 30 sec
-#if (DEVICE_TYPE ==	DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE ==	BOARD_MJWSD07MMC)
 		.flg.busy = 0,
 		.flg.battery = false,
 		.flg.symbol = 0 //LCD_SYM_N // 0 = " ", ... app.h
@@ -346,7 +346,7 @@ static const external_data_t def_ext = {
 RAM external_data_t ext;
 #endif
 
-#if DEVICE_TYPE == DEVICE_LYWSD03MMC
+#if BOARD_TYPE == BOARD_LYWSD03MMC
 /*	0 - LYWSD03MMC B1.4
 	3 - LYWSD03MMC B1.9
 	4 - LYWSD03MMC B1.6
@@ -357,10 +357,10 @@ static const u8 id2hwver[8] = {
 		//0  1   2   3   4   5   6   7
 		'4','0','5','9','6','7','1','0'
 };
-#endif // DEVICE_TYPE == DEVICE_LYWSD03MMC
+#endif // BOARD_TYPE == BOARD_LYWSD03MMC
 
 void set_hw_version(void) {
-#if DEVICE_TYPE == DEVICE_LYWSD03MMC
+#if BOARD_TYPE == BOARD_LYWSD03MMC
 /*	The version is determined by the addresses of the display and sensor on I2C
 
 	HW | LCD I2C   addr | SHTxxx   I2C addr | Note
@@ -375,10 +375,6 @@ void set_hw_version(void) {
 	Version 1.7 or 2.0 is determined at first run by reading the HW line written in Flash.
 	Display matrices or controllers are different for all versions, except B1.7 = B2.0. */
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if	USE_DEVICE_INFO_CHR_UUID
-#else
-	u8 my_HardStr[4];
-#endif // USE_DEVICE_INFO_CHR_UUID
 	u8 hwver = 0;
 	if (lcd_i2c_addr == (B14_I2C_ADDR << 1)) {
 //		if (cfg.hw_cfg.shtc3) { // sensor SHTC3 ?
@@ -386,6 +382,7 @@ void set_hw_version(void) {
 			hwver = HW_VER_LYWSD03MMC_B14; // HW:B1.4
 		} else { // sensor SHT4x or ?
 			hwver = HW_VER_LYWSD03MMC_B17; // HW:B1.7 or B2.0
+#ifdef MI_HW_VER_FADDR
 			if(flash_read_cfg(&my_HardStr, EEP_ID_HWV, sizeof(my_HardStr)) == sizeof(my_HardStr)
 					&& my_HardStr[0] == 'B'
 					&& my_HardStr[2] == '.') {
@@ -397,6 +394,7 @@ void set_hw_version(void) {
 				flash_write_cfg(&my_HardStr, EEP_ID_HWV, sizeof(my_HardStr));
 				return;
 			}
+#endif
 		}
 	} else if (lcd_i2c_addr == (B19_I2C_ADDR << 1)) {
 		hwver = HW_VER_LYWSD03MMC_B19; // HW:B1.9
@@ -408,24 +406,28 @@ void set_hw_version(void) {
 		else
 			hwver = HW_VER_LYWSD03MMC_B16; // HW:B1.6
 	}
+#if	USE_BLE_INFO_CHR_UUID
 	my_HardStr[0] = 'B';
 	my_HardStr[1] = '1';
 	my_HardStr[2] = '.';
 	my_HardStr[3] = id2hwver[hwver & 7];
+#endif
 	cfg.hw_ver = hwver;
+#ifdef MI_HW_VER_FADDR
 	flash_write_cfg(&my_HardStr, EEP_ID_HWV, sizeof(my_HardStr));
+#endif
 #else // (DEV_SERVICES & SERVICE_SCREEN)
-	cfg.hw_ver = DEVICE_TYPE;
+	cfg.hw_ver = BOARD_TYPE;
 #endif // (DEV_SERVICES & SERVICE_SCREEN)
 	return;
-#elif DEVICE_TYPE == DEVICE_CGG1
-#if DEVICE_CGG1_ver == 2022
+#elif BOARD_TYPE == BOARD_CGG1
+#if BOARD_CGG1_ver == 2022
 	cfg.hw_ver = HW_VER_CGG1_2022;
 #else
 	cfg.hw_ver = HW_VER_CGG1;
-#endif // DEVICE_CGG1_ver
+#endif // BOARD_TYPE == ?
 #else
-	cfg.hw_ver = DEVICE_TYPE;
+	cfg.hw_ver = BOARD_TYPE;
 #endif
 }
 
@@ -517,7 +519,7 @@ void test_config(void) {
 	}
 	my_periConnParameters.timeout = wrk.connection_timeout;
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 #else
 #if	USE_EPD
 	if (cfg.min_step_time_update_lcd < USE_EPD) // min 0.5 sec: (10*50ms)
@@ -535,9 +537,9 @@ void test_config(void) {
 }
 
 void low_vbat(void) {
-#if (DEVICE_TYPE != DEVICE_MJWSD06MMC)
+#if (BOARD_TYPE != BOARD_MJWSD06MMC)
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 	show_low_bat();
 #else
 #if (USE_EPD)
@@ -548,7 +550,7 @@ void low_vbat(void) {
 	show_smiley(0);
 #endif
 	show_big_number_x10(measured_data.battery_mv * 10);
-#if (DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if (BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 	show_small_number_x10(-1023, 1); // "Lo"
 #else
 	show_small_number(-123, 1); // "Lo"
@@ -558,7 +560,7 @@ void low_vbat(void) {
 #if (USE_EPD)
 	while(task_lcd()) pm_wait_ms(10);
 #endif // USE_EPD
-#endif // DEVICE_TYPE == DEVICE_MJWSD05MMC
+#endif // BOARD_TYPE == BOARD_MJWSD05MMC
 #endif // (DEV_SERVICES & SERVICE_SCREEN)
 #else
 	send_i2c_byte(0x3E << 1, 0xEA); // BU9792AFUV reset
@@ -679,7 +681,7 @@ void read_sensors(void) {
 		}
 #endif
 #endif // (DEV_SERVICES & SERVICE_RDS)
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		SET_LCD_UPDATE();
 #endif
 #if SENSOR_SLEEP_MEASURE
@@ -780,16 +782,16 @@ static void start_tst_battery(void) {
 	measured_data.battery_mv = get_battery_mv();
 #endif
 	if (measured_data.battery_mv < MIN_VBAT_MV) { // 2.2V
-#if (DEVICE_TYPE ==	DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MHO_C122) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD06MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE ==	BOARD_LYWSD03MMC) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MHO_C122) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD06MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 		// Set sleep power < 1 uA
 		send_i2c_byte(0x3E << 1, 0xEA); // BU9792AFUV reset
-#if (DEVICE_TYPE == DEVICE_MJWSD06MMC)
+#if (BOARD_TYPE == BOARD_MJWSD06MMC)
 		send_i2c_byte(0x3E << 1, 0xD0);
 #endif
-#elif (DEVICE_TYPE == DEVICE_LKTMZL02)
+#elif (BOARD_TYPE == BOARD_LKTMZL02)
 extern int soft_i2c_send_byte(u8 addr, u8 b);
 		soft_i2c_send_byte(0x3E << 1, 0xD0);
-#elif (DEVICE_TYPE == DEVICE_ZTH03) || (DEVICE_TYPE == DEVICE_TH03_ZBPS)
+#elif (BOARD_TYPE == BOARD_ZTH03) || (BOARD_TYPE == BOARD_TH03_ZBPS)
 extern int soft_i2c_lcd_send_byte(u8 addr, u8 b);
 		soft_i2c_lcd_send_byte(0x3E << 1, 0xD0);
 #endif
@@ -848,16 +850,16 @@ void user_init_normal(void) {//this will get executed one time after power up
 	flash_unlock();
 	random_generator_init(); //must
 	tuya_zigbee_ota(); // Correct FW OTA address (!0x040000)? Reformat Big OTA to Low OTA
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
+#ifdef MI_HW_VER_FADDR
 	u32 hw_ver = get_mi_hw_version();
-#endif // (DEVICE_TYPE == DEVICE_LYWSD03MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC)
+#endif // (BOARD_TYPE == BOARD_LYWSD03MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC)
 #if USE_SENSOR_HX71X && (DEV_SERVICES & SERVICE_PRESSURE)
 	hx711_gpio_wakeup();
 #endif
 	// Read config
 	if(flash_read_cfg(&old_ver, EEP_ID_VER, sizeof(old_ver)) != sizeof(old_ver))
 		old_ver = 0;
-	first_start = flash_supported_eep_ver((EEP_SUP_VER << 16) | DEVICE_TYPE, (VERSION << 16) | DEVICE_TYPE);
+	first_start = flash_supported_eep_ver((EEP_SUP_VER << 16) | BOARD_TYPE, (VERSION << 16) | BOARD_TYPE);
 	if (!first_start) {
 		if (flash_read_cfg(&cfg, EEP_ID_CFG, sizeof(cfg)) != sizeof(cfg))
 			memcpy(&cfg, &def_cfg, sizeof(cfg));
@@ -915,7 +917,7 @@ void user_init_normal(void) {//this will get executed one time after power up
 #if (DEV_SERVICES & SERVICE_PRESSURE) && USE_SENSOR_HX71X
 		memcpy(&hx71x.cfg, &def_hx71x_cfg, sizeof(hx71x.cfg));
 #endif
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
+#ifdef MI_HW_VER_FADDR
 		if (hw_ver)
 			flash_write_cfg(&hw_ver, EEP_ID_HWV, sizeof(hw_ver));
 #endif
@@ -1015,7 +1017,7 @@ void user_init_normal(void) {//this will get executed one time after power up
 		flash_write_cfg(&cfg, EEP_ID_CFG, sizeof(cfg));
 	}
 	test_config();
-#if defined(MI_HW_VER_FADDR) && (MI_HW_VER_FADDR)
+#ifdef MI_HW_VER_FADDR
 	set_SerialStr();
 #endif
 
@@ -1128,7 +1130,7 @@ void main_loop(void) {
 			else {
 				if(new - ext_key.key_pressed_tik1 > 1750*CLOCK_16M_SYS_TIMER_CLK_1MS) {
 					ext_key.key_pressed_tik1 = new;
-#if (DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
 					if(++cfg.flg2.screen_type > SCR_TYPE_EXT)
 						cfg.flg2.screen_type = SCR_TYPE_TIME;
 #elif (DEV_SERVICES & SERVICE_SCREEN)
@@ -1322,7 +1324,7 @@ void main_loop(void) {
 #if (USE_EPD)
 				if ((!stage_lcd) && (new - lcd_flg.tim_last_chow >= lcd_flg.min_step_time_update_lcd)) {
 					lcd_flg.tim_last_chow = new;
-#if !(DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if !(BOARD_TYPE == BOARD_LYWSD02MMC)
 					lcd_flg.show_stage++;
 #endif
 					if(lcd_flg.update_next_measure) {
@@ -1331,7 +1333,7 @@ void main_loop(void) {
 					} else
 						lcd_flg.update = 1;
 				}
-#elif !((DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_MJWSD07MMC))
+#elif !((BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC))
 				if (new - lcd_flg.tim_last_chow >= lcd_flg.min_step_time_update_lcd) {
 					lcd_flg.tim_last_chow = new;
 					lcd_flg.show_stage++;

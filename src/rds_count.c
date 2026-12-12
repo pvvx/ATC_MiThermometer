@@ -221,7 +221,7 @@ void rds_task(void) {
 			if (!trg.flg.rds1_input) {
 				// RDS1 on event, keypress event
 				trg.flg.rds1_input = 1;
-#if (USE_SENSOR_HX71X) && (DEVICE_TYPE == DEVICE_TNK01)
+#if (USE_SENSOR_HX71X) && (BOARD_TYPE == BOARD_TNK01)
 				hx71x_calibration();
 #endif
 				if (trg.rds.type1 == RDS_SWITCH) { // switch mode

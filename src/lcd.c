@@ -7,7 +7,7 @@
 #include "tl_common.h"
 #include "app_config.h"
 #if (DEV_SERVICES & SERVICE_SCREEN)
-#if !((DEVICE_TYPE == DEVICE_MJWSD05MMC) || (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN) || (DEVICE_TYPE == DEVICE_LYWSD02MMC) || (DEVICE_TYPE == DEVICE_MJWSD07MMC))
+#if !((BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_LYWSD02MMC) || (BOARD_TYPE == BOARD_MJWSD07MMC))
 #include "drivers.h"
 #include "drivers/8258/gpio_8258.h"
 #include "app.h"
@@ -26,7 +26,7 @@
 //RAM u32 tim_last_chow; // timer show lcd >= 1.5 sec
 
 RAM lcd_flg_t lcd_flg;
-#if	(DEVICE_TYPE == DEVICE_ZTH03 || DEVICE_TYPE == DEVICE_ZYZTH01 || DEVICE_TYPE == DEVICE_MJWSD06MMC || DEVICE_TYPE == DEVICE_TS0201_WING || DEVICE_TYPE == DEVICE_TH03_ZBPS)
+#if	(BOARD_TYPE == BOARD_ZTH03 || BOARD_TYPE == BOARD_ZYZTH01 || BOARD_TYPE == BOARD_MJWSD06MMC || BOARD_TYPE == BOARD_TS0201_WING || BOARD_TYPE == BOARD_TH03_ZBPS)
 RAM u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE+1];
 #else
 RAM u8 display_buff[LCD_BUF_SIZE], display_cmp_buff[LCD_BUF_SIZE];
@@ -37,7 +37,7 @@ _attribute_ram_code_
 void update_lcd(void){
 	if(cfg.flg2.screen_off)
 		return;
-#if	((DEVICE_TYPE == DEVICE_ZTH03) || (DEVICE_TYPE == DEVICE_ZYZTH01) || (DEVICE_TYPE == DEVICE_MJWSD06MMC) || (DEVICE_TYPE == DEVICE_TS0201_WING) || (DEVICE_TYPE == DEVICE_TH03_ZBPS))
+#if	((BOARD_TYPE == BOARD_ZTH03) || (BOARD_TYPE == BOARD_ZYZTH01) || (BOARD_TYPE == BOARD_MJWSD06MMC) || (BOARD_TYPE == BOARD_TS0201_WING) || (BOARD_TYPE == BOARD_TH03_ZBPS))
 	if (memcmp(&display_cmp_buff[1], &display_buff, sizeof(display_buff))) {
 		memcpy(&display_cmp_buff[1], &display_buff, sizeof(display_buff));
 		send_to_lcd();
@@ -81,7 +81,7 @@ void lcd(void) {
 			show_smiley(*((u8 *) &ext.flg));
 #endif
 			show_battery_symbol(ext.flg.battery);
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 			show_small_number_x10(ext.small_number, ext.flg.percent_on);
 #else
 			show_small_number(ext.small_number, ext.flg.percent_on);
@@ -94,7 +94,7 @@ void lcd(void) {
 	if (show_ext && (lcd_flg.show_stage & 2)) { // show ext data
 		if (lcd_flg.show_stage & 1) { // stage blinking or show battery or clock
 			if (cfg.flg.show_batt_enabled
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 #else
 				|| measured_data.battery_level <= 5
 #endif
@@ -103,17 +103,17 @@ void lcd(void) {
 				show_smiley(0); // stage show battery
 #endif
 				show_battery_symbol(1);
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
-#if DEVICE_TYPE == DEVICE_CGG1
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
+#if BOARD_TYPE == BOARD_CGG1
 				show_batt_cgg1();
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 				show_batt_lyws02();
 #else
 				show_batt_cgdk2();
 #endif
 #else
 				show_small_number((measured_data.battery_level >= 100) ? 99 : measured_data.battery_level, 1);
-#endif // (DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2)
+#endif // (BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2)
 				set_small_number_and_bat = false;
 			} else if (cfg.flg.show_time_smile) { // show clock
 #if	USE_DISPLAY_CLOCK
@@ -137,7 +137,7 @@ void lcd(void) {
 #endif
 		if (set_small_number_and_bat) {
 			show_battery_symbol(ext.flg.battery);
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 			show_small_number_x10(ext.small_number, ext.flg.percent_on);
 #else
 			show_small_number(ext.small_number, ext.flg.percent_on);
@@ -155,7 +155,7 @@ void lcd(void) {
 			}
 #endif
 			if (cfg.flg.show_batt_enabled
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LKTMZL02) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LKTMZL02) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 
 #else
 				|| measured_data.battery_level <= 5
@@ -165,17 +165,17 @@ void lcd(void) {
 				show_smiley(0); // stage show battery
 #endif
 				show_battery_symbol(1);
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
-#if (DEVICE_TYPE == DEVICE_CGG1)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
+#if (BOARD_TYPE == BOARD_CGG1)
 				show_batt_cgg1();
-#elif (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#elif (BOARD_TYPE == BOARD_LYWSD02MMC)
 				show_batt_lyws02();
 #else
 				show_batt_cgdk2();
 #endif
 #else
 				show_small_number((measured_data.battery_level >= 100) ? 99 : measured_data.battery_level, 1);
-#endif // (DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2)
+#endif // (BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2)
 				set_small_number_and_bat = false;
 			} else if (cfg.flg.show_time_smile) { // show clock
 #if	USE_DISPLAY_CLOCK
@@ -204,11 +204,11 @@ void lcd(void) {
 #endif
 		}
 		if (set_small_number_and_bat) {
-#if	(DEVICE_TYPE == DEVICE_CGG1) || (DEVICE_TYPE == DEVICE_CGDK2) || (DEVICE_TYPE == DEVICE_LYWSD02MMC)
+#if	(BOARD_TYPE == BOARD_CGG1) || (BOARD_TYPE == BOARD_CGDK2) || (BOARD_TYPE == BOARD_LYWSD02MMC)
 			show_battery_symbol(!cfg.flg.show_batt_enabled);
 			show_small_number_x10(measured_data.humi_x01, 1);
 #else
-#if	(DEVICE_TYPE == DEVICE_LKTMZL02)
+#if	(BOARD_TYPE == BOARD_LKTMZL02)
 			show_battery_symbol(!cfg.flg.show_batt_enabled);
 #else
 			show_battery_symbol(0);
@@ -227,5 +227,5 @@ void lcd(void) {
 	show_ble_symbol(_ble_con);
 }
 
-#endif // (DEVICE_TYPE != DEVICE_MJWSD05MMC)
+#endif // (BOARD_TYPE != BOARD_MJWSD05MMC)
 #endif // (DEV_SERVICES & SERVICE_SCREEN)

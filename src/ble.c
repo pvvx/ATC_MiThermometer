@@ -449,57 +449,57 @@ void ble_set_name(void) {
 	s16 len = flash_read_cfg(&ble_name[2], EEP_ID_DVN, min(sizeof(ble_name)-3, MAX_DEV_NAME_LEN));
 	if (len < 1 || len > MAX_DEV_NAME_LEN) {
 		//Set the BLE Name to the last three MACs the first ones are always the same
-#if ((DEVICE_TYPE == DEVICE_MHO_C401) || (DEVICE_TYPE == DEVICE_MHO_C401N) || (DEVICE_TYPE == DEVICE_MHO_C122))
+#if ((BOARD_TYPE == BOARD_MHO_C401) || (BOARD_TYPE == BOARD_MHO_C401N) || (BOARD_TYPE == BOARD_MHO_C122))
 		ble_name[2] = 'M';
 		ble_name[3] = 'H';
 		ble_name[4] = 'O';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_CGG1
+#elif BOARD_TYPE == BOARD_CGG1
 		ble_name[2] = 'C';
 		ble_name[3] = 'G';
 		ble_name[4] = 'G';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_CGDK2
+#elif BOARD_TYPE == BOARD_CGDK2
 		ble_name[2] = 'C';
 		ble_name[3] = 'G';
 		ble_name[4] = 'D';
 		ble_name[5] = '_';
-#elif (DEVICE_TYPE == DEVICE_MJWSD05MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD05MMC)
 		ble_name[2] = 'B';
 		ble_name[3] = 'T';
 		ble_name[4] = 'H';
 		ble_name[5] = '_';
-#elif (DEVICE_TYPE == DEVICE_MJWSD05MMC_EN)
+#elif (BOARD_TYPE == BOARD_MJWSD05MMC_EN)
 		ble_name[2] = 'B';
 		ble_name[3] = 'T';
 		ble_name[4] = 'E';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_TS0201
+#elif BOARD_TYPE == BOARD_TS0201
 		ble_name[2] = 'T';
 		ble_name[3] = 'S';
 		ble_name[4] = '0';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_TH03Z
+#elif BOARD_TYPE == BOARD_TH03Z
 		ble_name[2] = 'T';
 		ble_name[3] = 'H';
 		ble_name[4] = '0';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZTH01
+#elif BOARD_TYPE == BOARD_ZTH01
 		ble_name[2] = 'Z';
 		ble_name[3] = 'T';
 		ble_name[4] = 'H';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZTH02
+#elif BOARD_TYPE == BOARD_ZTH02
 		ble_name[2] = 'Z';
 		ble_name[3] = 'T';
 		ble_name[4] = 'H';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_TNK01
+#elif BOARD_TYPE == BOARD_TNK01
 		ble_name[2] = 'T';
 		ble_name[3] = 'N';
 		ble_name[4] = 'K';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_TB03F
+#elif BOARD_TYPE == BOARD_TB03F
 #if USE_SDM_OUT
 		ble_name[2] = 'S';
 		ble_name[3] = 'D';
@@ -510,82 +510,82 @@ void ble_set_name(void) {
 		ble_name[4] = 'Y';
 #endif
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_PLM1
+#elif BOARD_TYPE == BOARD_PLM1
 		ble_name[2] = 'P';
 		ble_name[3] = 'L';
 		ble_name[4] = 'M';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZTH03
+#elif BOARD_TYPE == BOARD_ZTH03
 		ble_name[2] = 'T';
 		ble_name[3] = 'H';
 		ble_name[4] = '3';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZTH03
+#elif BOARD_TYPE == BOARD_ZTH03
 		ble_name[2] = 'T';
 		ble_name[3] = '3';
 		ble_name[4] = 'Z';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_LKTMZL02
+#elif BOARD_TYPE == BOARD_LKTMZL02
 		ble_name[2] = 'Z';
 		ble_name[3] = 'L';
 		ble_name[4] = '2';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZTH05Z
+#elif BOARD_TYPE == BOARD_ZTH05Z
 		ble_name[2] = 'T';
 		ble_name[3] = 'H';
 		ble_name[4] = '5';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZYZTH01
+#elif BOARD_TYPE == BOARD_ZYZTH01
 		ble_name[2] = 'Z';
 		ble_name[3] = 'Y';
 		ble_name[4] = 'P';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZYZTH02
+#elif BOARD_TYPE == BOARD_ZYZTH02
 		ble_name[2] = 'Z';
 		ble_name[3] = 'Y';
 		ble_name[4] = '2';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZG_227Z
+#elif BOARD_TYPE == BOARD_ZG_227Z
 		ble_name[2] = 'Z';
 		ble_name[3] = 'G';
 		ble_name[4] = '2';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZBEACON_TH01
+#elif BOARD_TYPE == BOARD_ZBEACON_TH01
 		ble_name[2] = 'T';
 		ble_name[3] = 'H';
 		ble_name[4] = '1';
 		ble_name[5] = '-';
-#elif DEVICE_TYPE == DEVICE_ZB_MC
+#elif BOARD_TYPE == BOARD_ZB_MC
 		ble_name[2] = 'Z';
 		ble_name[3] = 'B';
 		ble_name[4] = 'M';
 		ble_name[5] = '-';
-#elif DEVICE_TYPE == DEVICE_MJWSD06MMC
+#elif BOARD_TYPE == BOARD_MJWSD06MMC
 		ble_name[2] = 'M';
 		ble_name[3] = 'J';
 		ble_name[4] = '6';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZG303Z
+#elif BOARD_TYPE == BOARD_ZG303Z
 		ble_name[2] = 'Z';
 		ble_name[3] = 'G';
 		ble_name[4] = '3';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_LYWSD02MMC
+#elif BOARD_TYPE == BOARD_LYWSD02MMC
 		ble_name[2] = 'D';
 		ble_name[3] = '0';
 		ble_name[4] = '2';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_ZG204ZV
+#elif BOARD_TYPE == BOARD_ZG204ZV
 		ble_name[2] = 'Z';
 		ble_name[3] = 'G';
 		ble_name[4] = 'V';
 		ble_name[5] = '_';
-#elif DEVICE_TYPE == DEVICE_TS0201_WING
+#elif BOARD_TYPE == BOARD_TS0201_WING
 		ble_name[2] = 'W';
 		ble_name[3] = '2';
 		ble_name[4] = '1';
 		ble_name[5] = '_';
-#elif (DEVICE_TYPE == DEVICE_MJWSD07MMC)
+#elif (BOARD_TYPE == BOARD_MJWSD07MMC)
 		ble_name[2] = 'M';
 		ble_name[3] = 'C';
 		ble_name[4] = '7';
