@@ -1052,6 +1052,10 @@ void main_loop(void) {
 	while (clock_time() -  wrk.utc_time_sec_tick > wrk.utc_time_tick_step) {
 		wrk.utc_time_sec_tick += wrk.utc_time_tick_step;
 		wrk.utc_time_sec++; // + 1 sec
+#if BLE_IDLE_TIMEOUT_SEC
+		if (wrk.ble_connected)
+			ble_idle_tick();
+#endif
 #if (DEV_SERVICES & SERVICE_HARD_CLOCK)
 		if(++rtc.seconds >= 60) {
 			rtc.seconds = 0;

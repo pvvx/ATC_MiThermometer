@@ -280,6 +280,9 @@ void cmd_parser(void * p) {
 	rf_packet_att_data_t *req = (rf_packet_att_data_t*) p;
 	u32 len = req->l2cap - 3;
 	if (len) {
+#if BLE_IDLE_TIMEOUT_SEC
+		ble_conn_idle_sec = 0;
+#endif
 		len--;
 		u8 cmd = req->dat[0];
 		send_buf[0] = cmd;

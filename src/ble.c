@@ -59,8 +59,14 @@ RAM u8 ble_name[MAX_DEV_NAME_LEN+2];
 RAM u8 mac_public[6];
 u8  mac_random_static[6];
 RAM adv_buf_t adv_buf;
+#if BLE_IDLE_TIMEOUT_SEC
+RAM u16 ble_conn_idle_sec;
+#endif
 
 void app_enter_ota_mode(void) {
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 #if (DEV_SERVICES & SERVICE_OTA_EXT)
 	if(!wrk.ota_is_working)
 #endif
@@ -80,6 +86,9 @@ void ble_disconnect_callback(u8 e, u8 *p, int n) {
 	}
 	wrk.ble_connected = 0;
 	wrk.ota_is_working = OTA_NONE;
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 	mi_key_stage = 0;
 #if (DEV_SERVICES & SERVICE_SCREEN)
 	lcd_flg.all_flg = 0;
@@ -122,6 +131,9 @@ void ble_connect_callback(u8 e, u8 *p, int n) {
 	(void) e; (void) p; (void) n;
 
 	wrk.ble_connected = BIT(CONNECTED_FLG_ENABLE);
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 	wrk.tim_measure = clock_time();
 #if USE_SYNC_SCAN
 	scan_stop(); // stop scan
@@ -149,6 +161,9 @@ void ble_connect_callback(u8 e, u8 *p, int n) {
 
 #ifdef CHG_CONN_PARAM
 int chgConnParameters(void * p) {
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 	rf_packet_att_data_t *req = (rf_packet_att_data_t*) p;
 	gap_periConnectParams_t * q = (gap_periConnectParams_t *)&req->dat;
 	if (req->l2cap - 3 == sizeof(my_periConnParameters)
@@ -182,6 +197,9 @@ int app_conn_param_update_response(u8 id, u16  result) {
 //extern u32 blt_ota_start_tick; // in "stack/ble/service/ble_ll_ota.h"
 
 int otaWritePre(void * p) {
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 	blt_ota_start_tick = clock_time() | 1;
 	return otaWrite(p);
 }
@@ -277,6 +295,34 @@ _attribute_ram_code_ int RxTxWrite(void * p) {
 	cmd_parser(p);
 	return 0;
 }
+
+#if BLE_IDLE_TIMEOUT_SEC
+void ble_idle_tick(void) {
+	if (wrk.ota_is_working
+#if (DEV_SERVICES & SERVICE_HISTORY)
+			|| rd_memo.cnt
+#endif
+			|| (RxTxValueInCCC && wrk.tx_measures)
+			|| batteryValueInCCC
+#if (DEV_SERVICES & (SERVICE_THS | SERVICE_18B20 | SERVICE_PLM))
+			|| tempValueInCCC || temp2ValueInCCC
+#endif
+#if (DEV_SERVICES & (SERVICE_THS | SERVICE_PLM))
+			|| humiValueInCCC
+#endif
+#if (DEV_SERVICES & SERVICE_IUS)
+			|| anaValueInCCC
+#endif
+	) {
+		ble_conn_idle_sec = 0;
+		return;
+	}
+	if (++ble_conn_idle_sec >= BLE_IDLE_TIMEOUT_SEC) {
+		bls_ll_terminateConnection(HCI_ERR_REMOTE_USER_TERM_CONN);
+		ble_conn_idle_sec = (BLE_IDLE_TIMEOUT_SEC > 10) ? (BLE_IDLE_TIMEOUT_SEC - 10) : 0;
+	}
+}
+#endif
 
 /* moved app.c: suspend_exit_cb
 _attribute_ram_code_ void user_set_rf_power(u8 e, u8 *p, int n) {
@@ -921,6 +967,9 @@ void ble_send_trg_flg(void) {
 #if (DEV_SERVICES & SERVICE_HISTORY)
 __attribute__((optimize("-Os")))
 void send_memo_blk(void) {
+#if BLE_IDLE_TIMEOUT_SEC
+	ble_conn_idle_sec = 0;
+#endif
 	send_buf[0] = CMD_ID_LOGGER;
 	if (++rd_memo.cur > rd_memo.cnt || (!get_memo(rd_memo.cur, (pmemo_blk_t)&send_buf[3]))) {
 		send_buf[1] = 0;

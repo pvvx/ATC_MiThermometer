@@ -62,6 +62,14 @@ extern u8 my_SerialStr[20];
 #define CONNECTABLE_ADV_INERVAL 1600 //x0.625 ms = 1 sec
 #define EXT_ADV_INTERVAL ADV_INTERVAL_50MS // event adv interval
 
+#ifndef BLE_IDLE_TIMEOUT_SEC
+#define BLE_IDLE_TIMEOUT_SEC 0 // opt-in idle disconnect timeout in seconds (0 = disabled, e.g. 600 = 10 min)
+#endif
+#if BLE_IDLE_TIMEOUT_SEC
+extern u16 ble_conn_idle_sec;
+void ble_idle_tick(void);
+#endif
+
 typedef struct
 {
   /** Minimum value for the connection event (interval. 0x0006 - 0x0C80 * 1.25 ms) */
