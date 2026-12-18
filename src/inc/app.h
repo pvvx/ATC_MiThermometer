@@ -299,6 +299,7 @@ enum {
 	CONNECTED_FLG_ENABLE = 0,
 	CONNECTED_FLG_PAR_UPDATE = 1,
 	CONNECTED_FLG_BONDING = 2,
+	CONNECTED_FLG_DISCONNECT = 3,
 	CONNECTED_FLG_RESET_OF_DISCONNECT = 7
 } CONNECTED_FLG_BITS_e;
 
@@ -318,6 +319,9 @@ typedef struct _work_flg_t {
 	u32 connection_timeout; // connection timeout in 10 ms, Tdefault = connection_latency_ms * 4 = 2000 * 4 = 8000 ms
 	u32 measurement_step_time; // = adv_interval * measure_interval
 	u32 tim_measure; // measurement timer
+#if CONN_IDLE_TIMEOUT_SEC
+	u16 conn_timeout;
+#endif
 	u8 ble_connected; // BIT(CONNECTED_FLG_BITS_e): bit 0 - connected, bit 1 - conn_param_update, bit 2 - paring success, bit 7 - reset of disconnect
 	u8 ota_is_working; // OTA_STAGES_e:  =1 ota enabled, =2 - ota wait, =3 0xff flag ext.ota
 	volatile u8 start_measure; // start measurements

@@ -122,6 +122,9 @@ void ble_connect_callback(u8 e, u8 *p, int n) {
 	(void) e; (void) p; (void) n;
 
 	wrk.ble_connected = BIT(CONNECTED_FLG_ENABLE);
+#if CONN_IDLE_TIMEOUT_SEC
+	wrk.conn_timeout = 0;
+#endif
 	wrk.tim_measure = clock_time();
 #if USE_SYNC_SCAN
 	scan_stop(); // stop scan
@@ -159,6 +162,7 @@ int chgConnParameters(void * p) {
 			q->latency = 0;
 		if(memcmp(&my_periConnParameters, q, sizeof(my_periConnParameters))!= 0) {
 			memcpy(&my_periConnParameters, q, sizeof(my_periConnParameters));
+			wrk.ble_connected &= ~BIT(CONNECTED_FLG_PAR_UPDATE);
 			bls_l2cap_requestConnParamUpdate(q->intervalMin, q->intervalMax, q->latency, q->timeout);
 			//bls_pm_setManualLatency(q->latency);
 		}
@@ -168,16 +172,25 @@ int chgConnParameters(void * p) {
 #endif
 
 int app_conn_param_update_response(u8 id, u16  result) {
-	if (result == CONN_PARAM_UPDATE_ACCEPT)
+	if (result == CONN_PARAM_UPDATE_ACCEPT) {
 		wrk.ble_connected |= BIT(CONNECTED_FLG_PAR_UPDATE);
-	else if (result == CONN_PARAM_UPDATE_REJECT) {
+	} else if (result == CONN_PARAM_UPDATE_REJECT) {
 		// TODO: необходимо подбирать другие параметры соединения если внешний адаптер не согласен или плюнуть и послать,
 		// что является лучшим решением для OTA, т.к. использовать плохие и сверх медленные адаптеры типа ESP32 для OTA нет смысла.
+		if(wrk.ble_connected & BIT(CONNECTED_FLG_PAR_UPDATE)) {
+			wrk.ble_connected |= BIT(CONNECTED_FLG_DISCONNECT);
+		}
 		bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
-
 	}
 	return 0;
 }
+
+#if CONN_IDLE_TIMEOUT_SEC
+ble_sts_t app_pushNotifyData(u16 attHandle, u8 *p, int len) {
+	wrk.connection_timeout = 0;
+	return bls_att_pushNotifyData(attHandle, p, len);
+}
+#endif
 
 //extern u32 blt_ota_start_tick; // in "stack/ble/service/ble_ll_ota.h"
 
@@ -879,26 +892,26 @@ void ble_send_measures(void) {
 #endif
 #endif
 #endif
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, len);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, len);
 }
 
 #if (DEV_SERVICES & SERVICE_SCREEN)
 void ble_send_ext(void) {
 	send_buf[0] = CMD_ID_EXTDATA;
 	memcpy(&send_buf[1], &ext, sizeof(ext));
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(ext) + 1);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(ext) + 1);
 }
 
 _attribute_ram_code_ void ble_send_lcd(void) {
 	send_buf[0] = CMD_ID_LCD_DUMP;
 	memcpy(&send_buf[1], display_buff, sizeof(display_buff));
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(display_buff) + 1);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(display_buff) + 1);
 }
 
 void ble_send_cmf(void) {
 	send_buf[0] = CMD_ID_COMFORT;
 	memcpy(&send_buf[1], &cmf, sizeof(cmf));
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(cmf) + 1);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(cmf) + 1);
 }
 #endif
 
@@ -906,7 +919,7 @@ void ble_send_cmf(void) {
 void ble_send_trg(void) {
 	send_buf[0] = CMD_ID_TRG;
 	memcpy(&send_buf[1], &trg, sizeof(trg));
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(trg) + 1);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, sizeof(trg) + 1);
 }
 void ble_send_trg_flg(void) {
 #if (DEV_SERVICES & SERVICE_TH_TRG)
@@ -914,7 +927,7 @@ void ble_send_trg_flg(void) {
 #endif
 	send_buf[0] = CMD_ID_TRG_OUT;
 	send_buf[1] = *((u8 *)(&trg.flg));
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 2);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 2);
 }
 #endif
 
@@ -925,13 +938,13 @@ void send_memo_blk(void) {
 	if (++rd_memo.cur > rd_memo.cnt || (!get_memo(rd_memo.cur, (pmemo_blk_t)&send_buf[3]))) {
 		send_buf[1] = 0;
 		send_buf[2] = 0;
-		bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 3);
+		app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 3);
 		bls_pm_setManualLatency(cfg.connect_latency);
 		rd_memo.cnt = 0;
 	} else {
 		send_buf[1] = rd_memo.cur;
 		send_buf[2] = rd_memo.cur >> 8;
-		bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 3 + sizeof(memo_blk_t));
+		app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, 3 + sizeof(memo_blk_t));
 	}
 }
 #endif

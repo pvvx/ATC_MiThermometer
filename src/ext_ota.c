@@ -265,7 +265,7 @@ void clear_ota_area(void) {
 			msg.start_addr = ext_ota.start_addr;
 			msg.ota_size = ext_ota.ota_size;
 			bls_ota_registerResultIndicateCb(ota_result_cb);
-			if(bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *)&msg, sizeof(msg)) == BLE_SUCCESS) {
+			if(app_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *)&msg, sizeof(msg)) == BLE_SUCCESS) {
 				ext_ota.check_addr = 0;
 				wrk.ota_is_working = OTA_WAIT; // flag ext.ota wait
 			}
@@ -278,7 +278,7 @@ void clear_ota_area(void) {
 			msg.id_ok = (EXT_OTA_EVENT << 8) + CMD_ID_SET_OTA;
 			msg.start_addr = ext_ota.check_addr;
 			msg.ota_size = 0;
-			bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *)&msg, sizeof(msg));
+			app_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *)&msg, sizeof(msg));
 	}
 #ifdef	SET_NO_SLEEP_MODE
 	bls_pm_setSuspendMask(SET_NO_SLEEP_MODE);

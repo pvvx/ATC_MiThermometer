@@ -125,13 +125,13 @@ u32 find_mi_keys(u16 chk_id, u8 cnt) {
 u8 send_mi_key(void) {
 	if (blc_ll_getTxFifoNumber() < 9) {
 		while (keybuf.klen > SEND_BUFFER_SIZE - 2) {
-			bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf, SEND_BUFFER_SIZE);
+			app_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf, SEND_BUFFER_SIZE);
 			keybuf.klen -= SEND_BUFFER_SIZE - 2;
 			if (keybuf.klen)
 				memcpy(keybuf.data, &keybuf.data[SEND_BUFFER_SIZE - 2], keybuf.klen);
 		};
 		if (keybuf.klen)
-			bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf,
+			app_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf,
 					keybuf.klen + 2);
 		keybuf.klen = 0;
 		return 1;
@@ -141,7 +141,7 @@ u8 send_mi_key(void) {
 
 void send_mi_no_key(void) {
 	keybuf.klen = 0;
-	bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf, 2);
+	app_pushNotifyData(RxTx_CMD_OUT_DP_H, (u8 *) &keybuf, 2);
 }
 /* if pkey == NULL -> write new key, else: change deleted keys and current keys*/
 u8 store_mi_keys(u8 klen, u16 key_id, u8 * pkey) {
@@ -916,6 +916,6 @@ void cmd_parser(void * p) {
 			olen = 2;
 		}
 		if (olen)
-			bls_att_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, olen);
+			app_pushNotifyData(RxTx_CMD_OUT_DP_H, send_buf, olen);
 	}
 }

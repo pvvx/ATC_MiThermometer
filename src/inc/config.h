@@ -84,7 +84,7 @@
 //#define BOARD_NEXT		72 // ?
 
 #ifndef BOARD_TYPE
-#define BOARD_TYPE 	BOARD_CGG1
+#define BOARD_TYPE 	BOARD_LYWSD03MMC
 #endif
 
 /* Chip IDs */

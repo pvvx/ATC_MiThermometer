@@ -1052,6 +1052,11 @@ void main_loop(void) {
 	while (clock_time() -  wrk.utc_time_sec_tick > wrk.utc_time_tick_step) {
 		wrk.utc_time_sec_tick += wrk.utc_time_tick_step;
 		wrk.utc_time_sec++; // + 1 sec
+#if CONN_IDLE_TIMEOUT_SEC
+		if(wrk.ble_connected) {
+			wrk.conn_timeout++;
+		}
+#endif
 #if (DEV_SERVICES & SERVICE_HARD_CLOCK)
 		if(++rtc.seconds >= 60) {
 			rtc.seconds = 0;
@@ -1092,7 +1097,7 @@ void main_loop(void) {
 		} else
 #endif
 		{
-			if ((wrk.ble_connected & BIT(CONNECTED_FLG_PAR_UPDATE))==0)
+			if ((wrk.ble_connected & BIT(CONNECTED_FLG_PAR_UPDATE)) == 0)
 				bls_pm_setManualLatency(0);
 		}
 #ifdef	SET_NO_SLEEP_MODE
@@ -1100,7 +1105,7 @@ void main_loop(void) {
 #else
 		bls_pm_setSuspendMask (SUSPEND_ADV | SUSPEND_CONN);
 #endif
-	} else {
+	} else { // if !wrk.ota_is_working
 #if (DEV_SERVICES & SERVICE_18B20)
 		task_my18b20();
 #endif
@@ -1256,49 +1261,59 @@ void main_loop(void) {
 		} else
 #endif
 		{
-			if (wrk.ble_connected && blc_ll_getTxFifoNumber() < 9) {
-				// if wrk.ble_connected & TxFifo ready
-				if (wrk.msc.b.send_measure) {
-					wrk.msc.b.send_measure = 0;
-					if (RxTxValueInCCC && wrk.tx_measures) {
-						if (wrk.tx_measures != 0xff)
-							wrk.tx_measures--;
-						ble_send_measures();
-					}
-					if (batteryValueInCCC)
-						ble_send_battery();
+			if (wrk.ble_connected) {
+				if (blc_ll_getTxFifoNumber() < 9) {
+					// if wrk.ble_connected & TxFifo ready
+					if (wrk.msc.b.send_measure) {
+						wrk.msc.b.send_measure = 0;
+						if (RxTxValueInCCC && wrk.tx_measures) {
+							if (wrk.tx_measures != 0xff)
+								wrk.tx_measures--;
+							ble_send_measures();
+						}
+						if (batteryValueInCCC)
+							ble_send_battery();
 #if (DEV_SERVICES & (SERVICE_THS | SERVICE_18B20 | SERVICE_PLM))
-					if (tempValueInCCC)
-						ble_send_temp01();
-					if (temp2ValueInCCC)
-						ble_send_temp001();
+						if (tempValueInCCC)
+							ble_send_temp01();
+						if (temp2ValueInCCC)
+							ble_send_temp001();
 #endif
 #if (DEV_SERVICES & (SERVICE_THS | SERVICE_PLM))
-					if (humiValueInCCC)
-						ble_send_humi();
+						if (humiValueInCCC)
+							ble_send_humi();
 #endif
 #if (DEV_SERVICES & SERVICE_IUS)
-					if (anaValueInCCC)
-						ble_send_ana();
+						if (anaValueInCCC)
+							ble_send_ana();
 #endif
 #if (DEV_SERVICES & SERVICE_HISTORY)
-				} else if (rd_memo.cnt) {
-					send_memo_blk();
+					} else if (rd_memo.cnt) {
+						send_memo_blk();
 #endif
 #if (DEV_SERVICES & SERVICE_MI_KEYS)
-				} else if (mi_key_stage) {
-					mi_key_stage = get_mi_keys(mi_key_stage);
+					} else if (mi_key_stage) {
+						mi_key_stage = get_mi_keys(mi_key_stage);
 #endif
 #if (DEV_SERVICES & SERVICE_SCREEN)
-				} else if (RxTxValueInCCC) {
-					if (lcd_flg.b.send_notify) {
-						// LCD for send notify
-						lcd_flg.b.send_notify = 0;
-						ble_send_lcd();
+					} else if (RxTxValueInCCC) {
+						if (lcd_flg.b.send_notify) {
+							// LCD for send notify
+							lcd_flg.b.send_notify = 0;
+							ble_send_lcd();
+						}
 					}
+
 #endif
+				} // blc_ll_getTxFifoNumber() < 9
+				if ((wrk.ble_connected & BIT(CONNECTED_FLG_DISCONNECT))
+#if CONN_IDLE_TIMEOUT_SEC
+					 || wrk.conn_timeout > CONN_IDLE_TIMEOUT_SEC
+#endif
+					 ) {
+					bls_ll_terminateConnection(HCI_ERR_REMOTE_USER_TERM_CONN);
 				}
-			}
+			} // if (wrk.ble_connected)
 #if (DEV_SERVICES & SERVICE_HARD_CLOCK)
 			else if(rtc_sync_utime) {
 				rtc_sync_utime = 0;
@@ -1363,7 +1378,7 @@ void main_loop(void) {
 				scan_start();
 			}
 #endif
-		}
+		} // if (wrk.ble_connected)
 #if USE_SYNC_SCAN
 		if(scan.start_tik) {
 			scan_task();
@@ -1375,7 +1390,7 @@ void main_loop(void) {
 		bls_pm_setSuspendMask(
 				SUSPEND_ADV | DEEPSLEEP_RETENTION_ADV | SUSPEND_CONN | DEEPSLEEP_RETENTION_CONN);
 #endif // SET_NO_SLEEP_MODE
-	}
+	} // if !wrk.ota_is_working
 #if (DEV_SERVICES & SERVICE_SCREEN) && (USE_EPD)
 	if (stage_lcd) {
 		if (task_lcd()) {
