@@ -176,11 +176,13 @@ typedef enum
 	ATT_END_H
 
 } ATT_HANDLE;
+
 #if CONN_IDLE_TIMEOUT_SEC
 ble_sts_t app_pushNotifyData(u16 attHandle, u8 *p, int len);
 #else
 #define app_pushNotifyData bls_att_pushNotifyData
 #endif
+
 void app_enter_ota_mode(void);
 void set_adv_data(void);
 

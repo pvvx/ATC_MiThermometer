@@ -1,10 +1,10 @@
 [
     {
         "fileVersion": 26750977,
-        "fileSize": 79138,
+        "fileSize": 79218,
         "manufacturerCode": 4417,
         "imageType": 54179,
-        "sha512": "a07e382414b40ecf67f2625f280795fccd083be9d79f1166a4658dd8ccbe681cfc95a1d61c0f72417e729d573e2663f7f45a4da41b41876cdbdfd4290566b806",
+        "sha512": "4da3561d71b2ada17bcc889f1b2521033dbb5a14046ab0f2f2c924183821d7096aa198fadef9a3245ce7f51720db8332542ea42a8d7ac85b63f4a00ac597559f",
         "otaHeaderString": "Tuya to BLE",
         "url": "https://github.com/pvvx/ATC_MiThermometer/raw/master/zigbee_ota/1141-d3a3-01983001-TS0201BLE_v59.zigbee"
     }

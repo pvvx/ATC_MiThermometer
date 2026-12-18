@@ -4,7 +4,7 @@
         "fileSize": 86402,
         "manufacturerCode": 4417,
         "imageType": 515,
-        "sha512": "7c06a0ed110c39e23e62b5c2178abdfe9d4225ae95310f55ca2ebfc2e2ed808cb43af33c050fd2ef60a4ecef1b001f80c83106a9841f19a272eb00742b0327ae",
+        "sha512": "71475e892a4784c14e40892ca4d3c6642f8c5c7ea19cfe9f0b94ba1c2e212841557f1c63f06f3310a35a8917b61abcf9bdb68e950cc616af0fb655f1c93ec091",
         "otaHeaderString": "Zigbee devis to BLE",
         "url": "https://github.com/pvvx/ATC_MiThermometer/raw/master/zigbee_ota/1141-0203-99993001-ATC_v59.zigbee"
     }

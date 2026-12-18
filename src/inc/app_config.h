@@ -155,9 +155,11 @@ extern "C" {
 #endif
 #endif
 
+#define CONN_IDLE_TIMEOUT_SEC	255
+
 #ifndef CONN_IDLE_TIMEOUT_SEC
 #define CONN_IDLE_TIMEOUT_SEC	0
-#elif CONN_IDLE_TIMEOUT_SEC != 0 && CONN_IDLE_TIMEOUT_SEC < 255
+#elif CONN_IDLE_TIMEOUT_SEC > 0 && CONN_IDLE_TIMEOUT_SEC < 255
 #warning "Recommended timeout interval for an idle connection: 255 seconds or more!"
 #endif
 

@@ -177,10 +177,8 @@ int app_conn_param_update_response(u8 id, u16  result) {
 	} else if (result == CONN_PARAM_UPDATE_REJECT) {
 		// TODO: необходимо подбирать другие параметры соединения если внешний адаптер не согласен или плюнуть и послать,
 		// что является лучшим решением для OTA, т.к. использовать плохие и сверх медленные адаптеры типа ESP32 для OTA нет смысла.
-		if((wrk.ble_connected & BIT(CONNECTED_FLG_PAR_UPDATE)) == 0) {
-			wrk.ble_connected |= BIT(CONNECTED_FLG_DISCONNECT);
-		}
-		bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
+		wrk.ble_connected |= BIT(CONNECTED_FLG_DISCONNECT);
+		// bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
 	}
 	return 0;
 }

@@ -18,7 +18,7 @@
 RAM u8 rtc_i2c_addr;
 RAM rtc_regs_t rtc_reg;
 RAM rtc_time_t rtc;
-RAM u32 rtc_sync_utime;
+RAM u8 rtc_sync_utime;
 
 #define rtc_send_i2c_rega(a)  	send_i2c_byte(rtc_i2c_addr, a)
 #define rtc_set_reg(a, d) send_i2c_word(rtc_i2c_addr, a | (d << 8))

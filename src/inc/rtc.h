@@ -42,9 +42,9 @@ typedef struct __attribute__((packed)) _rtc_regs_t {
 } rtc_regs_t;
 
 extern u8 rtc_i2c_addr;
+extern u8 rtc_sync_utime;
 extern rtc_regs_t rtc_reg;
 extern rtc_time_t rtc;
-extern u32 rtc_sync_utime;
 
 void init_rtc(void);
 int rtc_read_all(void);

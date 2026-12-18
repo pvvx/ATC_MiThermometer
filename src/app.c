@@ -1062,32 +1062,35 @@ void main_loop(void) {
 			rtc.seconds = 0;
 			if(++rtc.minutes >= 60) {
 				rtc.minutes = 0;
-				rtc_sync_utime = wrk.utc_time_sec;
+				rtc_sync_utime = 1;
 			}
 			SET_LCD_UPDATE();
 		}
 #endif
 	}
 #if SENSOR_SLEEP_MEASURE
-	if(sensor_cfg.time_measure && (clock_time() - sensor_cfg.time_measure > sensor_cfg.measure_timeout))
+	if(sensor_cfg.time_measure && (clock_time() - sensor_cfg.time_measure > sensor_cfg.measure_timeout)) {
 		WakeupLowPowerCb(0);
+	}
 #if USE_SENSOR_STCC4
-	if(sensor_co2.measure_timeout && (clock_time() - sensor_co2.time_measure > sensor_co2.measure_timeout))
+	if(sensor_co2.measure_timeout && (clock_time() - sensor_co2.time_measure > sensor_co2.measure_timeout)) {
 		WakeupLowPowerCb(0);
+	}
 #endif
 #endif // SENSOR_SLEEP_MEASURE
 #if (DEV_SERVICES & SERVICE_RDS)
 #ifndef GPIO_RDS2
-		if(trg.rds.type1 != RDS_NONE) // rds: switch or counter
+	if(trg.rds.type1 != RDS_NONE) // rds: switch or counter
 #endif
-			rds_task();
+		rds_task();
 #endif // (DEV_SERVICES & SERVICE_RDS)
 #if USE_SENSOR_HX71X && (DEV_SERVICES & SERVICE_PRESSURE)
 	hx71x_task();
 #endif
 #if USE_ENS160_INT
-	if (gpio_read(GPIO_ENS160_INT))
+	if (gpio_read(GPIO_ENS160_INT)) {
 		read_ens160();
+	}
 #endif
 	if (wrk.ota_is_working) {
 #if (DEV_SERVICES & SERVICE_OTA_EXT)
@@ -1104,8 +1107,10 @@ void main_loop(void) {
 		bls_pm_setSuspendMask(SET_NO_SLEEP_MODE);
 #else
 		bls_pm_setSuspendMask (SUSPEND_ADV | SUSPEND_CONN);
-#endif
-	} else { // if !wrk.ota_is_working
+#endif // SET_NO_SLEEP_MODE
+		// end if wrk.ota_is_working
+	} else {
+		// if !wrk.ota_is_working
 #if (DEV_SERVICES & SERVICE_18B20)
 		task_my18b20();
 #endif
@@ -1131,8 +1136,7 @@ void main_loop(void) {
 				gpio_setup_up_down_resistor(GPIO_LED, PM_PIN_PULLDOWN_100K);
 #endif // LED_ON
 #endif // (DEV_SERVICES & SERVICE_LED)
-			}
-			else {
+			} else {
 				if(new - ext_key.key_pressed_tik1 > 1750*CLOCK_16M_SYS_TIMER_CLK_1MS) {
 					ext_key.key_pressed_tik1 = new;
 #if (BOARD_TYPE == BOARD_MJWSD05MMC) || (BOARD_TYPE == BOARD_MJWSD05MMC_EN) || (BOARD_TYPE == BOARD_MJWSD07MMC)
@@ -1158,10 +1162,13 @@ void main_loop(void) {
 #ifdef GPIO_KEY1
 				if(new - ext_key.key_pressed_tik2 > 5*CLOCK_16M_SYS_TIMER_CLK_1S) {
 					if((reg_gpio_in(GPIO_KEY1) & (GPIO_KEY1 & 0xff))==0)
+						set_default_cfg();
 #else
 				if(new - ext_key.key_pressed_tik2 > 7*CLOCK_16M_SYS_TIMER_CLK_1S) {
+					set_default_cfg();
 #endif // GPIO_KEY1
-						set_default_cfg();
+
+
 #if (DEV_SERVICES & SERVICE_RDS) || (DEV_SERVICES & SERVICE_TH_TRG)
 					trg.flg.key_pressed = 0;
 #endif
@@ -1176,9 +1183,9 @@ void main_loop(void) {
 #endif
 				}
 			}
-		}
-		else {
-			// key2 off
+			// end if(!get_key2_pressed())
+		} else {
+			// key2 off (if (get_key2_pressed())
 			ext_key.key2pressed = 0;
 			ext_key.key_pressed_tik1 = new;
 			ext_key.key_pressed_tik2 = new;
@@ -1239,7 +1246,6 @@ void main_loop(void) {
 				}
 			}
 #endif
-		} else
 #else // ! SENSOR_SLEEP_MEASURE
 #if USE_SENSOR_SHTC3
 #error "SHTC3: set SENSOR_SLEEP_MEASURE!"
@@ -1258,9 +1264,10 @@ void main_loop(void) {
 #if (DEV_SERVICES & SERVICE_PRESSURE)
 			measured_data.pressure = hx71x_get_volume();
 #endif
-		} else
 #endif
-		{
+			// end if (wrk.start_measure)
+		} else {
+			// if (!wrk.ota_is_working)
 			if (wrk.ble_connected) {
 				if (blc_ll_getTxFifoNumber() < 9) {
 					// if wrk.ble_connected & TxFifo ready
@@ -1287,6 +1294,7 @@ void main_loop(void) {
 						if (anaValueInCCC)
 							ble_send_ana();
 #endif
+					 // end if (wrk.msc.b.send_measure)
 #if (DEV_SERVICES & SERVICE_HISTORY)
 					} else if (rd_memo.cnt) {
 						send_memo_blk();
@@ -1302,10 +1310,9 @@ void main_loop(void) {
 							lcd_flg.b.send_notify = 0;
 							ble_send_lcd();
 						}
-					}
-
 #endif
-				} // blc_ll_getTxFifoNumber() < 9
+					}
+				} // end if blc_ll_getTxFifoNumber() < 9
 				if ((wrk.ble_connected & BIT(CONNECTED_FLG_DISCONNECT))
 #if CONN_IDLE_TIMEOUT_SEC
 					 || wrk.conn_timeout > CONN_IDLE_TIMEOUT_SEC
@@ -1313,27 +1320,26 @@ void main_loop(void) {
 					 ) {
 					bls_ll_terminateConnection(HCI_ERR_REMOTE_USER_TERM_CONN);
 				}
-			} // if (wrk.ble_connected)
-#if (DEV_SERVICES & SERVICE_HARD_CLOCK)
-			else if(rtc_sync_utime) {
-				rtc_sync_utime = 0;
-				wrk.utc_time_sec = rtc_get_utime();
-			}
-#endif // (DEV_SERVICES & SERVICE_HARD_CLOCK)
 #if (DEV_SERVICES & (SERVICE_THS | SERVICE_IUS | SERVICE_18B20 | SERVICE_PLM))
 #if SENSOR_SLEEP_MEASURE
-			if(sensor_cfg.time_measure == 0)
+				if(sensor_cfg.time_measure == 0)
 #endif
-			{
-				if(wrk.ble_connected) {
+				{
+					// if(wrk.ble_connected)
 					if (new - wrk.tim_measure >= wrk.measurement_step_time) {
 						wrk.tim_measure = new;
 						adv_buf.meas_count = 0; // counter of advertising broadcasts until the start of the next measurement
 						wrk.start_measure = 1;
 					}
 				}
+#endif // (DEV_SERVICES & (SERVICE_THS | SERVICE_IUS | SERVICE_18B20 | SERVICE_PLM))
+			} // end if (wrk.ble_connected)
+#if (DEV_SERVICES & SERVICE_HARD_CLOCK)
+			if(rtc_sync_utime) {
+				rtc_sync_utime = 0;
+				wrk.utc_time_sec = rtc_get_utime();
 			}
-#endif
+#endif // (DEV_SERVICES & SERVICE_HARD_CLOCK)
 #if (DEV_SERVICES & SERVICE_SCREEN)
 			if(!cfg.flg2.screen_off) {
 #if (USE_EPD)
@@ -1378,19 +1384,19 @@ void main_loop(void) {
 				scan_start();
 			}
 #endif
-		} // if (wrk.ble_connected)
+		} // end if (!wrk.start_measure)
 #if USE_SYNC_SCAN
 		if(scan.start_tik) {
 			scan_task();
 		} else
 #endif // USE_SYNC_SCAN
-#ifdef	SET_NO_SLEEP_MODE
+#ifdef SET_NO_SLEEP_MODE
 		bls_pm_setSuspendMask(SET_NO_SLEEP_MODE);
 #else // SET_NO_SLEEP_MODE
 		bls_pm_setSuspendMask(
 				SUSPEND_ADV | DEEPSLEEP_RETENTION_ADV | SUSPEND_CONN | DEEPSLEEP_RETENTION_CONN);
 #endif // SET_NO_SLEEP_MODE
-	} // if !wrk.ota_is_working
+	} // end if !wrk.ota_is_working
 #if (DEV_SERVICES & SERVICE_SCREEN) && (USE_EPD)
 	if (stage_lcd) {
 		if (task_lcd()) {
