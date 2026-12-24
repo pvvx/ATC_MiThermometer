@@ -74,6 +74,50 @@ void mi_beacon_summ(void) {
 	mib_summ_data.count++;
 }
 
+#if (BOARD_TYPE == BOARD_MJWSD06MMC)
+/* Convert fixed-point temperature (x0.1 C) to IEEE-754 float32 without libgcc soft-float */
+__attribute__((optimize("-Os")))
+static u32 s16_x01_to_f32(s16 x10) {
+	if (x10 == 0)
+		return 0;
+	u32 sign = 0;
+	u32 num;
+	if (x10 < 0) {
+		sign = 0x80000000u;
+		num = (u32)(-(s32)x10);
+	} else {
+		num = (u32)x10;
+	}
+	u32 den = 10;
+	s32 e = 0;
+	while (num >= (den << 1)) {
+		den <<= 1;
+		e++;
+	}
+	while (num < den) {
+		num <<= 1;
+		e--;
+	}
+	u32 mant = 0;
+	for (int i = 0; i < 24; i++) {
+		mant <<= 1;
+		if (num >= den) {
+			num -= den;
+			mant |= 1;
+		}
+		num <<= 1;
+	}
+	if (num > den || (num == den && (mant & 1))) {
+		mant++;
+		if (mant == 0x1000000u) {
+			mant >>= 1;
+			e++;
+		}
+	}
+	return sign | ((u32)(e + 127) << 23) | (mant & 0x7FFFFFu);
+}
+#endif
+
 /* Create encrypted mi beacon packet */
 __attribute__((optimize("-Os")))
 void mi_encrypt_data_beacon(void) {
@@ -98,6 +142,58 @@ void mi_encrypt_data_beacon(void) {
 	p->head.dev_id = beacon_nonce.pid;
 	p->head.counter = beacon_nonce.cnt;
 	adv_mi_data_t data;
+#if (BOARD_TYPE == BOARD_MJWSD06MMC)
+	u8 * out_data;
+	u16 fctrl;
+	u8 mac_len;
+	switch (mi_beacon_data.stage) {
+		case 0:
+			// Temperature (float32, 4B) omits MAC (0x5948) so AD Flags + MiBeacon = 26B <= 31B
+			data.id = XIAOMI_MIOT_ID_TEMP_S2; // 0x4801 (siid=2, piid=1001)
+			data.size = 4;
+			data.data_u32 = s16_x01_to_f32(mi_beacon_data.temp);
+			fctrl = 0x5948; // version = 5, AuthMode = 2, registered = 1, ObjectInclude = 1, isEncrypted = 1
+			mac_len = 0;
+			out_data = (u8 *)&((padv_mi_no_mac_beacon_t)p)->data;
+			break;
+		case 1: {
+			u16 humi = (mi_beacon_data.humi + 5) / 10;
+			if (humi > 100)
+				humi = 100;
+			data.id = XIAOMI_MIOT_ID_HUMI_S2; // 0x4802 (siid=2, piid=1002)
+			data.size = 1;
+			data.data_u8 = (u8)humi;
+			fctrl = 0x5958; // version = 5, AuthMode = 2, registered = 1, ObjectInclude = 1, MACInclude = 1, isEncrypted = 1
+			mac_len = sizeof(p->MAC);
+			memcpy(p->MAC, mac_public, 6);
+			out_data = (u8 *)&p->data;
+			break;
+		}
+		default: // case 2
+			data.id = XIAOMI_MIOT_ID_BATT_S3; // 0x4C03 (siid=3, piid=1003)
+			data.size = 1;
+			data.data_u8 = mi_beacon_data.batt; // Battery percentage, Range: 0..100 %
+			fctrl = 0x5958; // version = 5, AuthMode = 2, registered = 1, ObjectInclude = 1, MACInclude = 1, isEncrypted = 1
+			mac_len = sizeof(p->MAC);
+			memcpy(p->MAC, mac_public, 6);
+			out_data = (u8 *)&p->data;
+			break;
+	}
+	p->head.fctrl.word = fctrl;
+	u8 obj_len = data.size + sizeof(p->data.id) + sizeof(p->data.size);
+	p->head.size = sizeof(p->head) - sizeof(p->head.size) + mac_len + obj_len + sizeof(beacon_nonce.ext_cnt) + 4;
+	u8 * pmic = out_data + obj_len;
+	*pmic++ = beacon_nonce.ext_cnt[0];
+	*pmic++ = beacon_nonce.ext_cnt[1];
+	*pmic++ = beacon_nonce.ext_cnt[2];
+	u8 aad = 0x11;
+	aes_ccm_encrypt_and_tag((const unsigned char *)&bindkey,
+						   (u8*)&beacon_nonce, sizeof(beacon_nonce),
+						   &aad, sizeof(aad),
+						   (u8 *)&data, obj_len,
+						   out_data,
+						   pmic, 4);
+#else
 	memcpy(p->MAC, mac_public, 6);
 	switch (mi_beacon_data.stage) {
 		case 0:
@@ -156,6 +252,7 @@ void mi_encrypt_data_beacon(void) {
 						   (u8 *)&data, data.size + sizeof(p->data.id) + sizeof(p->data.size), // + size data head,  указатель на шифруемые данные
 						   (u8 *)&p->data, // указатель куда писать результат
 						   pmic, 4); // указатель куда писать типа подпись-"контрольную сумму" шифра
+#endif
 }
 #if (DEV_SERVICES & SERVICE_RDS)
 /* n - RDS_TYPES */

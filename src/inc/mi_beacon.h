@@ -109,6 +109,9 @@ enum { // mijia ble version 5, General attributes
 
 enum { // mijia ble version 5, Vendor-defined attributes
 	XIAOMI_VATR_ID_Count			=0x20e1, // u32, 4 bytes
+	XIAOMI_MIOT_ID_TEMP_S2			=0x4801, // siid=2, piid=1001: FLOAT, 4 bytes
+	XIAOMI_MIOT_ID_HUMI_S2			=0x4802, // siid=2, piid=1002: u8, 1 byte
+	XIAOMI_MIOT_ID_BATT_S3			=0x4c03, // siid=3, piid=1003: u8, 1 byte
 	XIAOMI_VATR_ID_TEMP				=0x5c01, // FLOAT, 4 bytes
 	XIAOMI_VATR_ID_HUMI				=0x5c02, // u8, 1 byte
 	XIAOMI_VATR_ID_CO2PPM			=0x601d  // u16, 2 bytes
@@ -152,6 +155,7 @@ typedef struct __attribute__((packed)) _adv_mi_data_t {
 	union {
 		s16	 data_i16;
 		u16	 data_u16;
+		u32	 data_u32;
 		u8	 data_u8;
 		struct __attribute__((packed)) {
 			u8	battery_level; // 0..100 %
