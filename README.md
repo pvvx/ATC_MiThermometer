@@ -210,6 +210,10 @@ The first flash from the original Xiaomi firmware needs the activation that Teli
 
     python3 utils/ble_ota.py --stock --file bin/ATC_v59.bin A4:C1:38:0B:F8:E1
 
+Choose an image matching the exact model and region variant, and keep phones/apps disconnected from the device while running it. On MJWSD05MMC registration only succeeds inside a fresh pairing window: hold both buttons until the screen blinks, tap the top button, then the bottom button, and run the command while the Bluetooth icon is flashing. Devices already bound in Mi Home can be activated in place (they do not need to be unbound first); do not re-pair them to Mi Home afterwards, or a stock OTA update may overwrite the custom firmware. For MJWSD05MMC, `(en)` units (stock firmware `0005`) take `bin/BTE_v59.bin` and `(ch)` units (stock firmware `0026`) take `bin/BTH_v59.bin`, e.g.:
+
+    python3 utils/ble_ota.py --stock --file bin/BTE_v59.bin AA:BB:CC:DD:EE:FF
+
 A transfer takes about 2–4 minutes. If it is interrupted, the device keeps the old firmware. Images larger than 128 KB (Ext.OTA) are not supported.
 
 ### Configuration
