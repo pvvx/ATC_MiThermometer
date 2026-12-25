@@ -585,6 +585,8 @@ For successful flashing, it is necessary to connect 3.3V power to +Vbat and TX t
 
 (If the RTS or DTR connection is used with the chip's RST, then the GND to -Vbat connection does not require switching, since the "activation" is done automatically.)
 
+[Regarding the erasure of the entire Flash memory](https://github.com/pvvx/ZigbeeTLc/issues/288#issuecomment-8048847823).
+
 Alternative programmers:
 
 1. [TLSR825xComFlasher.py](https://github.com/pvvx/TlsrComSwireWriter) - partial simulation of `Telink 1-Wire` on a USB-UART adapter.
