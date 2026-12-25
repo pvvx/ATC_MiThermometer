@@ -13,6 +13,8 @@ Needs `pip install bleak` (and `cryptography` for --stock). Stop other BLE scann
 
 --stock does what "Do Activation" does in the web flasher (Mi standard auth: register, then
 login), then flashes in the same connection. On macOS give the CoreBluetooth UUID instead of the MAC.
+On MJWSD05MMC registration needs a fresh pairing window: hold both buttons until the screen blinks,
+tap the top button, then the bottom button (Bluetooth icon flashing), with phones/apps disconnected.
 """
 import argparse
 import asyncio
@@ -199,7 +201,14 @@ async def update(mac, release, image, check, force, stock=False):
     async with BleakClient(dev, timeout=30) as c:
         if stock:  # original firmware: no config characteristic, activation first
             print(f"  rssi {rssi[-1]} dBm, original firmware")
-            await mi_activate(c)
+            try:
+                await mi_activate(c)
+            except asyncio.TimeoutError as e:
+                raise TimeoutError(
+                    "Mi activation timed out. On MJWSD05MMC registration only succeeds inside a fresh "
+                    "pairing window: hold both buttons until the screen blinks, tap top, tap bottom "
+                    "(Bluetooth icon flashing). Also disconnect phones/apps and close web flashers."
+                ) from e
             fw = image
         else:
             reply = asyncio.get_running_loop().create_future()
@@ -243,6 +252,7 @@ async def update(mac, release, image, check, force, stock=False):
         for i, p in ota_packets(fw):
             if i == total:  # end marker: the device reboots at once, so never gets to answer
                 if not with_response:  # a read returns only after every queued block went out
+                    await asyncio.sleep(0.5)  # let paced without-response blocks drain from the queue
                     st = await c.read_gatt_char(OTA_CHAR)
                     if st and st[0]:
                         raise RuntimeError(f"OTA error before the end marker: {OTA_ERRORS[st[0]] if st[0] < len(OTA_ERRORS) else st[0]}")
@@ -258,6 +268,15 @@ async def update(mac, release, image, check, force, stock=False):
                 if i % 400 == 399:
                     print(f"  {i * 100 // total}%", flush=True)
         print(f"  sent in {time.time() - start:.0f}s, the device checks the CRC and reboots")
+        # Keep the link open until the device disconnects by itself: closing it right after a
+        # write-without-response end marker can coincide with the image not being applied (the unit
+        # then reboots into the previous firmware — observed on MJWSD05MMC 2.0.0_0005).
+        for _ in range(40):
+            if not c.is_connected:
+                print("  device disconnected (reboot after flash)")
+                return
+            await asyncio.sleep(0.5)
+        print("  note: device still connected 20s after end marker; check firmware version after power cycle")
 
 
 _cache = {}
