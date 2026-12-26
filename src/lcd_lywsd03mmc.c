@@ -364,7 +364,7 @@ void init_lcd(void){
 			if (cfg.lcd_blink)
 				// BLKCTL: chip blinks the whole display from its own oscillator,
 				// no further MCU/radio wakeups needed to keep it blinking.
-				lcd_send_i2c_byte(0xF0 | (cfg.lcd_blink & 0x07));
+				lcd_send_i2c_byte(0xF0 | (cfg.lcd_blink & 0x03));
 		}
 		return;
 	}

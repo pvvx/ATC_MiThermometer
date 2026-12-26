@@ -51,13 +51,13 @@ enum {
 
 // cfg.lcd_blink (BOARD_LYWSD03MMC B1.9 only): BU9792AFUV hardware BLKCTL.
 // Runs off the LCD driver's own oscillator: no MCU/radio wakeups once set.
+// The command takes two bits. Only values 1 and 4 were tried on hardware
+// (1 blinks, 4 does not); 2 and 3 come from datasheets of sibling ROHM drivers.
 enum {
 	LCD_BLINK_OFF = 0,
 	LCD_BLINK_0_5HZ,	// on/off 1 s / 1 s
 	LCD_BLINK_1HZ,		// on/off 0.5 s / 0.5 s
-	LCD_BLINK_2HZ,		// on/off 0.25 s / 0.25 s
-	LCD_BLINK_0_3HZ,	// on/off ~1.67 s / 1.67 s
-	LCD_BLINK_0_2HZ		// on/off 2.5 s / 2.5 s
+	LCD_BLINK_2HZ		// on/off 0.25 s / 0.25 s
 } LCD_BLINK_ENUM;
 
 
