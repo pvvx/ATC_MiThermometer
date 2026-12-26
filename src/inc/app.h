@@ -49,6 +49,17 @@ enum {
 // cfg.flg3
 #define MASK_FLG3_WEEKDAY	0x80
 
+// cfg.lcd_blink (BOARD_LYWSD03MMC B1.9 only): BU9792AFUV hardware BLKCTL.
+// Runs off the LCD driver's own oscillator: no MCU/radio wakeups once set.
+// The command takes two bits. Only values 1 and 4 were tried on hardware
+// (1 blinks, 4 does not); 2 and 3 come from datasheets of sibling ROHM drivers.
+enum {
+	LCD_BLINK_OFF = 0,
+	LCD_BLINK_0_5HZ,	// on/off 1 s / 1 s
+	LCD_BLINK_1HZ,		// on/off 0.5 s / 0.5 s
+	LCD_BLINK_2HZ		// on/off 0.25 s / 0.25 s
+} LCD_BLINK_ENUM;
+
 
 typedef struct __attribute__((packed)) _cfg_t {
 	struct __attribute__((packed)) {
@@ -140,6 +151,7 @@ typedef struct __attribute__((packed)) _cfg_t {
 	u8 min_step_time_update_lcd; // x0.05 sec, 0.5..12.75 sec (10..255)
 	u8 hw_ver; // read only
 	u8 averaging_measurements; // * measure_interval, 0 - off, 1..255 * measure_interval
+	u8 lcd_blink; // LCD_BLINK_ENUM, BOARD_LYWSD03MMC B1.9 only, ignored on other boards
 }cfg_t;
 extern cfg_t cfg;
 extern const cfg_t def_cfg;
