@@ -356,6 +356,9 @@ void cmd_parser(void * p) {
 #endif // DEV_SERVICES & SERVICE_SCREEN
 		} else if (cmd == CMD_ID_CFG) { // Get/set config
 			u8 tmp = ((volatile u8 *)&cfg.flg2)[0];
+#if (DEV_SERVICES & SERVICE_SCREEN)
+			u8 old_lcd_blink = cfg.lcd_blink;
+#endif
 #if	USE_SENSOR_SCD41
 			u8 tst2 = ((volatile u8 *)&cfg.flg)[0];
 #endif
@@ -373,7 +376,7 @@ void cmd_parser(void * p) {
 			test_config();
 			tmp ^= ((volatile u8 *)&cfg.flg2)[0];
 #if (DEV_SERVICES & SERVICE_SCREEN)
-			if(tmp & MASK_FLG2_SCR_OFF) {
+			if((tmp & MASK_FLG2_SCR_OFF) || (old_lcd_blink != cfg.lcd_blink)) {
 				reinit_lcd();
 			}
 #endif // DEV_SERVICES & SERVICE_SCREEN
@@ -390,13 +393,14 @@ void cmd_parser(void * p) {
 			ble_send_cfg();
 		} else if (cmd == CMD_ID_CFG_DEF) { // Set default config
 			u8 tmp = ((volatile u8 *)&cfg.flg2)[0];
+			u8 old_lcd_blink = cfg.lcd_blink;
 			memcpy(&cfg, &def_cfg, sizeof(cfg));
 			test_config();
 			tmp ^= ((volatile u8 *)&cfg.flg2)[0];
 			if(tmp & MASK_FLG2_REBOOT) { // (cfg.flg2.bt5phy || cfg.flg2.ext_adv)
 				wrk.ble_connected |= BIT(CONNECTED_FLG_RESET_OF_DISCONNECT); // reset device on disconnect
 			}
-			if(tmp & MASK_FLG2_SCR_OFF)
+			if((tmp & MASK_FLG2_SCR_OFF) || (old_lcd_blink != cfg.lcd_blink))
 				init_lcd();
 			ev_adv_timeout(0, 0, 0);
 			flash_write_cfg(&cfg, EEP_ID_CFG, sizeof(cfg));
