@@ -60,6 +60,12 @@ RAM u8 mac_public[6];
 u8  mac_random_static[6];
 RAM adv_buf_t adv_buf;
 
+#define BAD_APPLE	1
+// Non-compliance of Apple/iOS with Bluetooth SIG recommendations
+#if BAD_APPLE
+RAM u8 conn_update_cnt;
+#endif
+
 void app_enter_ota_mode(void) {
 #if (DEV_SERVICES & SERVICE_OTA_EXT)
 	if(!wrk.ota_is_working)
@@ -142,6 +148,9 @@ void ble_connect_callback(u8 e, u8 *p, int n) {
 		my_periConnParameters.intervalMax = DEF_CON_INERVAL; // 16*1.25 = 20 ms
 	}
 	my_periConnParameters.timeout = wrk.connection_timeout;
+#if BAD_APPLE
+	conn_update_cnt = 0;
+#endif
 	bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
 	SHOW_CONNECTED_SYMBOL(true);
 #if (DEV_SERVICES & SERVICE_KEY) || (DEV_SERVICES & SERVICE_RDS)
@@ -174,11 +183,20 @@ int chgConnParameters(void * p) {
 int app_conn_param_update_response(u8 id, u16  result) {
 	if (result == CONN_PARAM_UPDATE_ACCEPT) {
 		wrk.ble_connected |= BIT(CONNECTED_FLG_PAR_UPDATE);
+#if BAD_APPLE
+		conn_update_cnt = 0;
+#endif
 	} else if (result == CONN_PARAM_UPDATE_REJECT) {
-		// TODO: необходимо подбирать другие параметры соединения если внешний адаптер не согласен или плюнуть и послать,
-		// что является лучшим решением для OTA, т.к. использовать плохие и сверх медленные адаптеры типа ESP32 для OTA нет смысла.
+		// TODO: You need to select different connection parameters if the external adapter doesn't agree to them—or just give up and move on;
+		// the latter is actually the best approach for OTA, since there’s no point in using poor, ultra-slow adapters (like the ESP32) for OTA updates.
+#if BAD_APPLE
+		if(++conn_update_cnt == 1)
+			bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
+		else if(conn_update_cnt == 2)
+			bls_l2cap_requestConnParamUpdate(32, 60, 0, 400);
+#else
 		wrk.ble_connected |= BIT(CONNECTED_FLG_DISCONNECT);
-		// bls_l2cap_requestConnParamUpdate(my_periConnParameters.intervalMin, my_periConnParameters.intervalMax, my_periConnParameters.latency, my_periConnParameters.timeout);
+#endif
 	}
 	return 0;
 }
